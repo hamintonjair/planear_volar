@@ -47,7 +47,7 @@
             </p>
         </div>
         <div class="col-lg-6 text-center text-md-right">
-            <p class="m-0 text-white-50">Desarrollado por <a href="https://developer-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" style="color:#fff;font-weight:bold;text-decoration:underline;">Developer Jojama — Visite mi página web</a>
+            <p class="m-0 text-white-50">Desarrollado por <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" style="color:#fff;font-weight:bold;text-decoration:underline;">Developer Jojama — Visite mi página web</a>
             </p>
         </div>
     </div>
