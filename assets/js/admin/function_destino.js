@@ -1,6 +1,6 @@
 // registrar
 document.addEventListener("DOMContentLoaded", function () {
-  let base_url = "http://localhost/planear_volar/";
+  let base_url = "/";
 
   $("#frmDestino").submit(function (event) {
     event.preventDefault();
@@ -81,7 +81,7 @@ function openModalDestino() {
 
 //    listar /
 document.addEventListener("DOMContentLoaded", function () {
-  let base_url = "http://localhost/planear_volar/";
+  let base_url = "/";
 
   $("#TableDestinos").DataTable({
     dom: "lBfrtip",
@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 // editar
 function editarDestino(id) {
-  let base_url = "http://localhost/planear_volar/";
+  let base_url = "/";
   document.querySelector("#frmDestino").reset();
 
   $.ajax({
@@ -157,7 +157,7 @@ function editarDestino(id) {
 }
 // eliminar
 function eliminarDestino(id) {
-  let base_url = "http://localhost/planear_volar/";
+  let base_url = "/";
 
   swal({
     title: "¿Estás seguro?",

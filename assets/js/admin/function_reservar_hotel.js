@@ -1,6 +1,6 @@
 // listar
 document.addEventListener("DOMContentLoaded", function () {
-  let base_url = "http://localhost/planear_volar/";
+  let base_url = "/";
 
   $(".estado").on("change", function () {
     let id = $(this).data("id");

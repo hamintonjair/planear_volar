@@ -1,6 +1,6 @@
 // listar guias
 document.addEventListener("DOMContentLoaded", function () {
-  let base_url = "http://localhost/planear_volar/";
+  let base_url = "/";
 
   $("#TableGuias").DataTable({
     dom: "lBfrtip",
@@ -39,7 +39,7 @@ function openModalGuias() {
 }
 // editar
 function editarGuia(id) {
-  let base_url = "http://localhost/planear_volar/";
+  let base_url = "/";
 
   $.ajax({
     url: base_url + "guias/obtener/" + id,
@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
     e.preventDefault();
     let formData = new FormData(this);
     let id = $("#idGuias").val();
-    let base_url = "http://localhost/planear_volar/";
+    let base_url = "/";
 
     let url = base_url + "guias/" + (id ? "actualizar" : "registrar");
     if (!validarFormulario()) {
@@ -120,7 +120,7 @@ function eliminarGuia(id) {
     dangerMode: true,
   }).then((willDelete) => {
     if (willDelete) {
-      let base_url = "http://localhost/planear_volar/";
+      let base_url = "/";
 
       $.ajax({
         url: base_url + "guias/eliminar/" + id,

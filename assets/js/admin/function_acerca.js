@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Manejo del formulario de "Acerca de Nosotros"
     $("#frmAcercaDe").on("submit", function (event) {
         event.preventDefault(); // Prevenir el envío del formulario por defecto
-        let base_url = "http://localhost/planear_volar/";
+        let base_url = "/";
 
         // Crear un nuevo objeto FormData con los datos del formulario
         let formData = new FormData(this);
@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function cargarAcercaDe() {
-    let base_url = "http://localhost/planear_volar/";
+    let base_url = "/";
     $.ajax({
         url: base_url + "acerca/obtener",
         type: "GET",

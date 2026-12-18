@@ -1,7 +1,7 @@
 // listar
 document.addEventListener("DOMContentLoaded", function () {
 
-    let base_url = "http://localhost/planear_volar/";
+    let base_url = "/";
 
     $('#TablePaquetes').DataTable({
         dom: 'lBfrtip',
@@ -43,7 +43,7 @@ function openModalPaquetes() {
 }
 // editar
 function editarPaquete(id) {
-    let base_url = "http://localhost/planear_volar/";
+    let base_url = "/";
 
     $.ajax({
         url: base_url + 'paquetes/obtener/' + id,
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", function () {
         e.preventDefault();
         let formData = new FormData(this);
         let id = $('#idPaquetes').val();
-        let base_url = "http://localhost/planear_volar/";
+        let base_url = "/";
 
         let url = base_url + 'paquetes/' + (id ? 'actualizar' : 'registrar');
         if (!validarFormulario()) {
@@ -135,7 +135,7 @@ function eliminarPaquete(id) {
         dangerMode: true,
     }).then((willDelete) => {
         if (willDelete) {
-            let base_url = "http://localhost/planear_volar/";
+            let base_url = "/";
 
             $.ajax({
                 url: base_url + 'paquetes/eliminar/' + id,

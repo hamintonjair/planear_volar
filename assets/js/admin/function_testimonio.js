@@ -1,6 +1,6 @@
 // listar
 document.addEventListener("DOMContentLoaded", function () {
-    let base_url = "http://localhost/planear_volar/";
+    let base_url = "/";
 
     $("#TableTestimonios").DataTable({
         dom: "lBfrtip",
@@ -116,7 +116,7 @@ function eliminarTestimonio(id) {
         dangerMode: true,
     }).then((willDelete) => {
         if (willDelete) {
-            let base_url = "http://localhost/planear_volar/";
+            let base_url = "/";
 
             $.ajax({
                 url: base_url + 'testimonios/eliminar/' + id,
