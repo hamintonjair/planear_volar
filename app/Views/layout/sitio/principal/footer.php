@@ -4,7 +4,7 @@
         <?php foreach ($configuracion as $con) { ?>
             <div class="col-lg-4 col-md-6 mb-5">
                 <a href="<?php echo base_url(); ?>" class="navbar-brand">
-                    <img src="<?php echo base_url(); ?>assets/img/logo.png?v=20261220" alt="Brisa & Destino" style="max-height: 76px; border-radius: 12px; background:#fff; padding:6px 12px;">
+                    <img src="<?php echo \App\Models\ConfiguracionModel::obtenerLogoUrl(); ?>" alt="Brisa & Destino" style="max-height: 76px; border-radius: 12px; background:#fff; padding:6px 12px;">
                 </a>
                 <h6 class="text-white text-uppercase mt-4 mb-3" style="letter-spacing: 5px;">Síguenos</h6>
                 <div class="d-flex justify-content-start">

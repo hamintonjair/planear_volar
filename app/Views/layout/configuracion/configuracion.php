@@ -9,8 +9,25 @@
 
         <div class="container-fluid px-4 dataTable-container">
             <div class="card-body">
-                <form id="frmConfiguracion">
+                <form id="frmConfiguracion" enctype="multipart/form-data">
                     <input type="hidden" id="idempresa" name="idempresa">
+                    <input type="hidden" id="restaurar_logo" name="restaurar_logo" value="0">
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header pv-card-header text-white">
+                            <i class="fas fa-image me-2"></i>Logotipo de la Empresa
+                        </div>
+                        <div class="card-body d-flex flex-wrap align-items-center gap-4">
+                            <div class="border rounded p-2 bg-white text-center" style="min-width: 220px;">
+                                <img id="previewLogo" src="<?= \App\Models\ConfiguracionModel::obtenerLogoUrl(); ?>" alt="Logo empresa" style="max-height: 76px; max-width: 240px; object-fit: contain;">
+                            </div>
+                            <div class="flex-grow-1">
+                                <label for="logo" class="form-label fw-semibold">Subir nuevo logo (PNG, JPG, WEBP o SVG, máx. 2 MB)</label>
+                                <input type="file" id="logo" name="logo" class="form-control" accept="image/png,image/jpeg,image/webp,image/svg+xml" disabled>
+                                <small class="text-muted d-block mt-1">Se guarda de forma persistente en la base de datos y se refleja automáticamente en el sitio web, el login y el pie de página.</small>
+                            </div>
+                        </div>
+                    </div>
 
                     <div class="row">
                         <div class="col-md-6">

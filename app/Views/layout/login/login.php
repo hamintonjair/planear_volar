@@ -282,7 +282,7 @@
             <div class="pv-brand-col">
                 <div>
                     <div class="pv-logo-wrap">
-                        <img src="<?php echo base_url(); ?>assets/img/logo.png?v=20261220" alt="Brisa & Destino">
+                        <img src="<?php echo \App\Models\ConfiguracionModel::obtenerLogoUrl(); ?>" alt="Brisa & Destino">
                     </div>
                     <div class="pv-brand-badge">
                         <i class="fas fa-plane-departure"></i> Plataforma de Agencia de Viajes

@@ -112,7 +112,8 @@ CREATE TABLE `configuracion` (
   `instagram` varchar(200) DEFAULT NULL,
   `twitter` varchar(200) DEFAULT NULL,
   `linkedin` varchar(200) DEFAULT NULL,
-  `youtube` varchar(200) DEFAULT NULL
+  `youtube` varchar(200) DEFAULT NULL,
+  `logo` longtext DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --

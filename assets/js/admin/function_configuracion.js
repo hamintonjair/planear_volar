@@ -1,17 +1,37 @@
 document.addEventListener("DOMContentLoaded", function () {
-    // Botón para habilitar la edición
-    document.getElementById("btnHabilitar").addEventListener("click", function () {
-        let formElements = document.querySelectorAll("#frmConfiguracion input, #frmConfiguracion select");
-        formElements.forEach(function (element) {
-            element.disabled = false;
+    const frm = document.getElementById("frmConfiguracion");
+    if (!frm) return;
+
+    const btnHabilitar = document.getElementById("btnHabilitar");
+    const btnGuardar = document.getElementById("btnGuardar");
+    const inputLogo = document.getElementById("logo");
+    const previewLogo = document.getElementById("previewLogo");
+
+    if (btnHabilitar) {
+        btnHabilitar.addEventListener("click", function () {
+            let formElements = document.querySelectorAll("#frmConfiguracion input, #frmConfiguracion select");
+            formElements.forEach(function (element) {
+                element.disabled = false;
+            });
+            if (btnGuardar) btnGuardar.disabled = false;
         });
-        document.getElementById("btnGuardar").disabled = false;
-    });
-    // actualizar
+    }
+
+    if (inputLogo && previewLogo) {
+        inputLogo.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                previewLogo.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
     $("#frmConfiguracion").on("submit", function (event) {
         event.preventDefault();
         let base_url = "/";
-
         var formData = new FormData(this);
 
         $.ajax({
@@ -23,18 +43,21 @@ document.addEventListener("DOMContentLoaded", function () {
             dataType: "json",
             success: function (response) {
                 if (response.ok) {
+                    if (response.logo_url && previewLogo) {
+                        previewLogo.src = response.logo_url;
+                    }
+                    if (inputLogo) inputLogo.value = "";
                     swal({
                         title: "Configuración",
                         text: response.message,
                         icon: "success",
                         button: "OK",
                     });
-                    // Deshabilitar el formulario nuevamente
                     let formElements = document.querySelectorAll("#frmConfiguracion input, #frmConfiguracion select");
                     formElements.forEach(function (element) {
                         element.disabled = true;
                     });
-                    document.getElementById("btnGuardar").disabled = true;
+                    if (btnGuardar) btnGuardar.disabled = true;
                 } else {
                     swal({
                         title: "Error",
@@ -46,14 +69,14 @@ document.addEventListener("DOMContentLoaded", function () {
             },
             error: function (xhr, status, error) {
                 console.error('Error al actualizar configuración:', error);
+                swal("Error", "No se pudo actualizar la configuración.", "error");
             }
         });
     });
 
-    // Cargar los datos de configuración cuando la página se carga
     cargarConfiguracion();
 });
-// cargar los datos de la empresa
+
 function cargarConfiguracion() {
     let base_url = "/";
     $.ajax({
@@ -74,13 +97,9 @@ function cargarConfiguracion() {
                 $('#twitter').val(response.data.twitter);
                 $('#linkedin').val(response.data.linkedin);
                 $('#youtube').val(response.data.youtube);
-            } else {
-                swal({
-                    title: "Error",
-                    text: "No se hay informacion de la configuración",
-                    icon: "error",
-                    button: "OK",
-                });
+                if (response.data.logo_url && $('#previewLogo').length) {
+                    $('#previewLogo').attr('src', response.data.logo_url);
+                }
             }
         },
         error: function (xhr, status, error) {

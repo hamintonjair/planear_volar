@@ -10,6 +10,7 @@ class AdminConfiguracion extends BaseController
 
     public function __construct() {
         $this->configModel = new ConfiguracionModel();
+        $this->configModel->asegurarColumnaLogo();
         $this->permisos = new DetallespermisosModel();
     }
     //   vista
@@ -40,9 +41,10 @@ class AdminConfiguracion extends BaseController
         $config = $this->configModel->first(); 
 
         if ($config) {
+            $config['logo_url'] = ConfiguracionModel::obtenerLogoUrl();
             return $this->response->setJSON(['ok' => true, 'data' => $config]);
         } else {
-            return $this->response->setJSON(['ok' => false, 'message' => 'No se hay informacion de la configuración']);
+            return $this->response->setJSON(['ok' => false, 'message' => 'No hay información de la configuración']);
         }
     }
 
@@ -74,14 +76,40 @@ class AdminConfiguracion extends BaseController
             'linkedin' => $linkedin,
             'youtube' => $youtube,
         ];
+
+        $logoFile = $this->request->getFile('logo');
+        if ($logoFile && $logoFile->isValid() && !$logoFile->hasMoved()) {
+            $mime = $logoFile->getMimeType();
+            $permitidos = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml'];
+            if (!in_array($mime, $permitidos, true)) {
+                return $this->response->setJSON(['ok' => false, 'message' => 'Formato de logo no válido. Usa PNG, JPG, WEBP o SVG.']);
+            }
+            if ($logoFile->getSize() > 2 * 1024 * 1024) {
+                return $this->response->setJSON(['ok' => false, 'message' => 'El logo no debe superar 2 MB.']);
+            }
+            $bin = file_get_contents($logoFile->getTempName());
+            if ($bin !== false) {
+                $data['logo'] = 'data:' . $mime . ';base64,' . base64_encode($bin);
+            }
+        } elseif ($this->request->getPost('restaurar_logo') === '1') {
+            $data['logo'] = null;
+        }
         
         if(empty($idempresa)){
              $this->configModel->insert($data);
-             return $this->response->setJSON(['ok' => true, 'message' => 'Configuración insertada correctamente']);
+             return $this->response->setJSON([
+                 'ok' => true,
+                 'message' => 'Configuración insertada correctamente',
+                 'logo_url' => ConfiguracionModel::obtenerLogoUrl(),
+             ]);
 
         }else{
             if ($this->configModel->update($idempresa, $data)) { 
-                return $this->response->setJSON(['ok' => true, 'message' => 'Configuración actualizada correctamente']);
+                return $this->response->setJSON([
+                    'ok' => true,
+                    'message' => 'Configuración actualizada correctamente',
+                    'logo_url' => ConfiguracionModel::obtenerLogoUrl(),
+                ]);
              } else {
                 return $this->response->setJSON(['ok' => false, 'message' => 'No se pudo actualizar la configuración']);
              }
