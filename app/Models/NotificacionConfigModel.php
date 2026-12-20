@@ -29,7 +29,7 @@ class NotificacionConfigModel extends Model
                 `smtp_pass` TEXT NULL,
                 `smtp_crypto` VARCHAR(10) NULL DEFAULT 'tls',
                 `remitente_correo` VARCHAR(150) NOT NULL,
-                `remitente_nombre` VARCHAR(120) NOT NULL DEFAULT 'Planear & Volar',
+                `remitente_nombre` VARCHAR(120) NOT NULL DEFAULT 'BRISA & DESTINO',
                 `es_predeterminada` TINYINT(1) NOT NULL DEFAULT 0,
                 `activo` TINYINT(1) NOT NULL DEFAULT 1,
                 `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

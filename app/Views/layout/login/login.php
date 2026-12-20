@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="Planear & Volar — Panel Administrativo" />
+    <meta name="description" content="BRISA & DESTINO — Panel Administrativo" />
     <meta name="author" content="Developer Jojama" />
     <link href="<?php echo base_url(); ?>assets/img/favicon.ico" rel="icon">
 
-    <title>Iniciar Sesión — Planear &amp; Volar</title>
+    <title>Iniciar Sesión — Brisa &amp; Destino</title>
     <link href="<?php echo base_url(); ?>assets/admin/css/styles.css" rel="stylesheet" />
     <script src="<?php echo base_url(); ?>assets/admin/js/all.min.js" crossorigin="anonymous"></script>
     <style>
@@ -282,12 +282,12 @@
             <div class="pv-brand-col">
                 <div>
                     <div class="pv-logo-wrap">
-                        <img src="<?php echo base_url(); ?>assets/img/logo.png" alt="Planear & Volar">
+                        <img src="<?php echo base_url(); ?>assets/img/logo.png?v=20261220" alt="Brisa & Destino">
                     </div>
                     <div class="pv-brand-badge">
                         <i class="fas fa-plane-departure"></i> Plataforma de Agencia de Viajes
                     </div>
-                    <h1 class="pv-brand-title">Planear &amp; Volar</h1>
+                    <h1 class="pv-brand-title">Brisa &amp; Destino</h1>
                     <p class="pv-brand-desc">
                         Gestiona paquetes turísticos, destinos, solicitudes de vuelos, reservas con facturación PDF y notificaciones por correo y SMS desde un solo lugar.
                     </p>
@@ -344,7 +344,7 @@
     </main>
 
     <footer class="pv-login-footer">
-        <div>Copyright &copy; <?php echo date('Y'); ?> Planear &amp; Volar — Todos los derechos reservados.</div>
+        <div>Copyright &copy; <?php echo date('Y'); ?> Brisa &amp; Destino — Todos los derechos reservados.</div>
         <div>Desarrollado por <a href="https://dev-jojama.onrender.com/" target="_blank">Developer Jojama — Visite mi página web</a></div>
     </footer>
 

@@ -90,7 +90,7 @@ class AdminNotificaciones extends BaseController
             'smtp_pass' => (string) $this->request->getPost('smtp_pass'),
             'smtp_crypto' => trim((string) $this->request->getPost('smtp_crypto')) ?: 'tls',
             'remitente_correo' => $remitenteCorreo,
-            'remitente_nombre' => trim((string) $this->request->getPost('remitente_nombre')) ?: 'Planear & Volar',
+            'remitente_nombre' => trim((string) $this->request->getPost('remitente_nombre')) ?: 'BRISA & DESTINO',
             'es_predeterminada' => $this->request->getPost('es_predeterminada') ? 1 : 0,
             'activo' => 1,
         ];
@@ -137,8 +137,8 @@ class AdminNotificaciones extends BaseController
         $cuentaId = ($cuentaId !== null && $cuentaId !== '') ? (int) $cuentaId : null;
 
         $service = new NotificacionService();
-        $html = '<p>¡Hola!</p><p>Este es un <strong>correo de prueba</strong> enviado desde el panel administrativo de <strong>Planear &amp; Volar</strong>.</p><p>Tu servicio de correo electrónico está configurado y funcionando correctamente.</p>';
-        $res = $service->enviarCorreo($destino, 'Correo de prueba — Planear & Volar', $html, $cuentaId);
+        $html = '<p>¡Hola!</p><p>Este es un <strong>correo de prueba</strong> enviado desde el panel administrativo de <strong>Brisa &amp; Destino</strong>.</p><p>Tu servicio de correo electrónico está configurado y funcionando correctamente.</p>';
+        $res = $service->enviarCorreo($destino, 'Correo de prueba — BRISA & DESTINO', $html, $cuentaId);
         return $this->response->setJSON($res);
     }
 
@@ -180,7 +180,7 @@ class AdminNotificaciones extends BaseController
         }
         $telefono = trim((string) $this->request->getPost('telefono_prueba'));
         $service = new NotificacionService();
-        $res = $service->enviarSms($telefono, 'Hola desde PLANEAR & VOLAR: Este es un SMS de prueba. Tu integración con Twilio funciona correctamente.', true);
+        $res = $service->enviarSms($telefono, 'Hola desde BRISA & DESTINO: Este es un SMS de prueba. Tu integración con Twilio funciona correctamente.', true);
         return $this->response->setJSON($res);
     }
 }

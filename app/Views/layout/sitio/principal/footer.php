@@ -4,7 +4,7 @@
         <?php foreach ($configuracion as $con) { ?>
             <div class="col-lg-4 col-md-6 mb-5">
                 <a href="<?php echo base_url(); ?>" class="navbar-brand">
-                    <img src="<?php echo base_url(); ?>assets/img/logo.png" alt="Logo" style="max-height: 80px; border-radius: 20px;">
+                    <img src="<?php echo base_url(); ?>assets/img/logo.png?v=20261220" alt="Brisa & Destino" style="max-height: 76px; border-radius: 12px; background:#fff; padding:6px 12px;">
                 </a>
                 <h6 class="text-white text-uppercase mt-4 mb-3" style="letter-spacing: 5px;">Síguenos</h6>
                 <div class="d-flex justify-content-start">
@@ -43,7 +43,7 @@
 <div class="container-fluid text-white border-top py-4 px-sm-3 px-md-5" style="background-color: #0E7490 !important;">
     <div class="row">
         <div class="col-lg-6 text-center text-md-left mb-3 mb-md-0">
-            <p class="m-0 text-white-50">Copyright &copy; <?php echo date("Y"); ?> Planearvolar • Todos los derechos reservados.
+            <p class="m-0 text-white-50">Copyright &copy; <?php echo date("Y"); ?> Brisa & Destino • Todos los derechos reservados.
             </p>
         </div>
         <div class="col-lg-6 text-center text-md-right">

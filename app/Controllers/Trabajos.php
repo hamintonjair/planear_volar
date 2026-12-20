@@ -107,9 +107,9 @@ class Trabajos extends BaseController
             $notif = new NotificacionService();
             $notif->enviarCorreo(
                 $correoAspirante,
-                'Postulación recibida — Planear & Volar',
+                'Postulación recibida — BRISA & DESTINO',
                 '<p>Hola <strong>' . htmlspecialchars($nombreAspirante, ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
-                '<p>Hemos recibido correctamente tu postulación en <strong>Planear &amp; Volar</strong>.</p>' .
+                '<p>Hemos recibido correctamente tu postulación en <strong>Brisa &amp; Destino</strong>.</p>' .
                 '<p><strong>Estado actual:</strong> Aplicado</p>' .
                 '<p>Te notificaremos por correo y/o SMS cualquier actualización en tu proceso de selección.</p>'
             );
@@ -124,7 +124,7 @@ class Trabajos extends BaseController
     private function sendSmsNotification($to, $estado)
     {
         $notif = new NotificacionService();
-        $messageBody = "Estimado/a, hemos recibido tu postulación en PLANEAR & VOLAR. Estado actual: $estado. Te informaremos de cualquier novedad.";
+        $messageBody = "Estimado/a, hemos recibido tu postulación en BRISA & DESTINO. Estado actual: $estado. Te informaremos de cualquier novedad.";
         $notif->enviarSms((string) $to, $messageBody);
     }
 }

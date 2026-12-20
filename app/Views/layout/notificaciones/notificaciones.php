@@ -53,7 +53,7 @@
                                         </div>
                                         <div class="mb-3">
                                             <label class="form-label fw-semibold">Nombre Remitente</label>
-                                            <input type="text" class="form-control" name="remitente_nombre" id="correo_nombre" value="Planear & Volar">
+                                            <input type="text" class="form-control" name="remitente_nombre" id="correo_nombre" value="BRISA & DESTINO">
                                         </div>
 
                                         <div id="bloqueApiKey" class="mb-3">
@@ -231,7 +231,7 @@
     <footer class="py-4 bg-light mt-auto">
         <div class="container-fluid px-4">
             <div class="d-flex align-items-center justify-content-between small">
-                <div class="text-muted">Copyright &copy; <?= date('Y') ?> Planear &amp; Volar — Todos los derechos reservados</div>
+                <div class="text-muted">Copyright &copy; <?= date('Y') ?> Brisa &amp; Destino — Todos los derechos reservados</div>
                 <div>
                     <a href="https://dev-jojama.onrender.com/" target="_blank" class="text-muted">Developer Jojama</a>
                 </div>
@@ -311,7 +311,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function limpiarFormCorreo() {
         document.getElementById('frmCorreoConfig').reset();
         document.getElementById('correo_id').value = '';
-        document.getElementById('correo_nombre').value = 'Planear & Volar';
+        document.getElementById('correo_nombre').value = 'BRISA & DESTINO';
         document.getElementById('formCorreoTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Nueva Cuenta de Correo';
         document.getElementById('btnLimpiarCorreo').style.display = 'none';
         toggleProveedorFields();

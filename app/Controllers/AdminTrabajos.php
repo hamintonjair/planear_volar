@@ -252,9 +252,9 @@ class AdminTrabajos extends BaseController
                 $nombre = trim(($aplicacion['nombre'] ?? '') . ' ' . ($aplicacion['apellidos'] ?? ''));
                 $notif->enviarCorreo(
                     $aplicacion['correo'],
-                    'Actualización de tu postulación — Planear & Volar',
+                    'Actualización de tu postulación — BRISA & DESTINO',
                     '<p>Hola <strong>' . htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
-                    '<p>El estado de tu postulación en <strong>Planear &amp; Volar</strong> ha cambiado a: <strong>' . htmlspecialchars((string) $estado, ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
+                    '<p>El estado de tu postulación en <strong>Brisa &amp; Destino</strong> ha cambiado a: <strong>' . htmlspecialchars((string) $estado, ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
                 );
             }
             return $this->response->setJSON(['success' => true]);
@@ -266,7 +266,7 @@ class AdminTrabajos extends BaseController
     private function sendSmsNotification($to, $estado)
     {
         $notif = new NotificacionService();
-        $messageBody = "Estimado/a, el estado de su aplicación en PLANEAR & VOLAR ha cambiado a: $estado";
+        $messageBody = "Estimado/a, el estado de su aplicación en BRISA & DESTINO ha cambiado a: $estado";
         $notif->enviarSms((string) $to, $messageBody);
     }
 

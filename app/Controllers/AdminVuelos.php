@@ -212,14 +212,14 @@ class AdminVuelos extends BaseController
                     $notif = new NotificacionService();
                     $notif->enviarCorreo(
                         (string) $correo,
-                        'Solicitud de vuelo recibida — Planear & Volar',
+                        'Solicitud de vuelo recibida — BRISA & DESTINO',
                         '<p>Hola <strong>' . htmlspecialchars(trim($nombre . ' ' . $apellido), ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
                         '<p>Hemos recibido tu solicitud de vuelo con los siguientes datos:</p>' .
                         '<ul><li><strong>Origen:</strong> ' . htmlspecialchars((string) $desde, ENT_QUOTES, 'UTF-8') . '</li>' .
                         '<li><strong>Destino:</strong> ' . htmlspecialchars((string) $hacia, ENT_QUOTES, 'UTF-8') . '</li>' .
                         '<li><strong>Fecha de ida:</strong> ' . htmlspecialchars((string) $fechaIda, ENT_QUOTES, 'UTF-8') . '</li>' .
                         '<li><strong>Pasajeros:</strong> ' . htmlspecialchars((string) $cantidad_pasajeros, ENT_QUOTES, 'UTF-8') . '</li></ul>' .
-                        '<p>Un asesor de <strong>Planear &amp; Volar</strong> se comunicará contigo muy pronto.</p>'
+                        '<p>Un asesor de <strong>Brisa &amp; Destino</strong> se comunicará contigo muy pronto.</p>'
                     );
                 }
                 return $this->response->setJSON([
@@ -238,7 +238,7 @@ class AdminVuelos extends BaseController
     private function sendSmsNotification($to)
     {
         $notif = new NotificacionService();
-        $messageBody = "Estimado/a, un ejecutivo se contactará contigo para brindarte la información sobre tu viaje. Recuerda que PLANEAR & VOLAR es tu aliado #1.";
+        $messageBody = "Estimado/a, un ejecutivo se contactará contigo para brindarte la información sobre tu viaje. Recuerda que BRISA & DESTINO es tu aliado #1.";
         $notif->enviarSms((string) $to, $messageBody);
     }
 }

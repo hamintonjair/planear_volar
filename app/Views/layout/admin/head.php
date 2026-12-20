@@ -8,7 +8,7 @@
         <meta name="author" content="Jojama" />
         <link href="<?php echo base_url(); ?>assets/img/favicon.ico" rel="icon">
 
-        <title>Planear - Volar</title>
+        <title>Brisa & Destino</title>
         <link href="<?php echo base_url(); ?>assets/admin/css/dist_style.css" rel="stylesheet" />
         <link href="<?php echo base_url(); ?>assets/admin/css/styles.css" rel="stylesheet" />
         <link href="<?php echo base_url(); ?>assets/admin/css/dataTables.dataTables.min.css" rel="stylesheet" />

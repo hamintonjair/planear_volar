@@ -80,9 +80,9 @@
     <footer class="py-4 bg-light mt-auto">
         <div class="container-fluid px-4">
             <div class="d-flex align-items-center justify-content-between small">
-                <div class="text-muted">Copyright &copy; Todos los derechos reservados por Planearvolar 2024</div>
+                <div class="text-muted">Copyright &copy; 2026 Brisa &amp; Destino — Todos los derechos reservados</div>
                 <div>
-                    <a href="#" target="_blank" class="text-muted">Yarlinson C. & Yubeimar P.</a>
+                    <a href="#" target="_blank" class="text-muted">Developer Jojama</a>
                 </div>
             </div>
         </div>

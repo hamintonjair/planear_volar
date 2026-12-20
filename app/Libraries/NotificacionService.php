@@ -55,7 +55,7 @@ class NotificacionService
 
         $payload = [
             'sender' => [
-                'name' => $cuenta['remitente_nombre'] ?: 'Planear & Volar',
+                'name' => $cuenta['remitente_nombre'] ?: 'BRISA & DESTINO',
                 'email' => $cuenta['remitente_correo'],
             ],
             'to' => [['email' => $to]],
@@ -102,7 +102,7 @@ class NotificacionService
             return ['ok' => false, 'message' => 'Falta la API Key de Resend.'];
         }
 
-        $fromName = trim((string) ($cuenta['remitente_nombre'] ?: 'Planear & Volar'));
+        $fromName = trim((string) ($cuenta['remitente_nombre'] ?: 'BRISA & DESTINO'));
         $fromEmail = trim((string) $cuenta['remitente_correo']);
 
         $payload = [
@@ -161,7 +161,7 @@ class NotificacionService
                 'CRLF' => "\r\n",
             ]);
 
-            $email->setFrom($cuenta['remitente_correo'], $cuenta['remitente_nombre'] ?: 'Planear & Volar');
+            $email->setFrom($cuenta['remitente_correo'], $cuenta['remitente_nombre'] ?: 'BRISA & DESTINO');
             $email->setTo($to);
             $email->setSubject($subject);
             $email->setMessage($html);
@@ -234,7 +234,7 @@ class NotificacionService
         <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(11,79,108,0.12);">
           <tr>
             <td style="background:linear-gradient(135deg,#0B4F6C 0%,#0E7490 100%);padding:26px 32px;text-align:center;">
-              <h1 style="margin:0;color:#ffffff;font-size:22px;letter-spacing:0.5px;">&#9992; PLANEAR &amp; VOLAR</h1>
+              <h1 style="margin:0;color:#ffffff;font-size:22px;letter-spacing:0.5px;">&#9992; Brisa &amp; Destino</h1>
               <p style="margin:6px 0 0;color:#bae6fd;font-size:13px;">Agencia de Viajes y Turismo</p>
             </td>
           </tr>
@@ -246,7 +246,7 @@ class NotificacionService
           </tr>
           <tr>
             <td style="background:#f8fafc;padding:18px 32px;text-align:center;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
-              &copy; ' . $anio . ' Planear &amp; Volar &mdash; Todos los derechos reservados.
+              &copy; ' . $anio . ' Brisa &amp; Destino &mdash; Todos los derechos reservados.
             </td>
           </tr>
         </table>

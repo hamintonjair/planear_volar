@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>PLANEAR - Volar</title>
+    <title>Brisa & Destino</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Free HTML Templates" name="keywords">
     <meta content="Free HTML Templates" name="description">
@@ -104,7 +104,7 @@
     <div class="container-lg position-relative p-0 px-lg-3" style="z-index: 9;">
         <nav class="navbar navbar-expand-lg bg-light navbar-light shadow-lg py-3 py-lg-0 pl-3 pl-lg-5">
             <a href="<?php echo base_url(); ?>" class="navbar-brand">
-                <img src="<?php echo base_url(); ?>assets/img/logo.png" alt="Logo" style="max-height: 80px; border-radius: 20px;">
+                <img src="<?php echo base_url(); ?>assets/img/logo.png?v=20261220" alt="Brisa & Destino" style="max-height: 76px; border-radius: 12px;">
             </a>
             <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
