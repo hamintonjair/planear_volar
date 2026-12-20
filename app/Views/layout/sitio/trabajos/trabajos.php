@@ -97,7 +97,7 @@
                         <i class="fas fa-calendar-alt mr-1"></i> Publicada: <span id="detVacFecha"></span>
                     </span>
                 </div>
-                <div class="p-3 rounded" style="background:#f8fafc;border:1px solid #e2e8f0;line-height:1.7;color:#334155;white-space:pre-line;" id="detVacDescripcion"></div>
+                <div class="p-4 rounded" style="background:#f8fafc;border:1px solid #e2e8f0;line-height:1.7;color:#334155;" id="detVacDescripcion"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
@@ -313,10 +313,58 @@
 document.addEventListener("DOMContentLoaded", function() {
     let vacanteSeleccionada = null;
 
+    function formatearDescripcionVacante(raw) {
+        const texto = String(raw || '')
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/\r\n/g, '\n');
+
+        const escapeHtml = (s) => s
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+        const lineas = texto.split('\n');
+        let html = '';
+        let enLista = false;
+
+        lineas.forEach(function(linea) {
+            const t = linea.trim();
+            if (t === '') {
+                if (enLista) {
+                    html += '</ul>';
+                    enLista = false;
+                }
+                return;
+            }
+            if (/^[-•*]\s+/.test(t)) {
+                if (!enLista) {
+                    html += '<ul class="mb-3 pl-4">';
+                    enLista = true;
+                }
+                html += '<li class="mb-1">' + escapeHtml(t.replace(/^[-•*]\s+/, '')) + '</li>';
+            } else if (/^[A-Za-zÁÉÍÓÚÑáéíóúñ\s]{3,40}:$/.test(t)) {
+                if (enLista) {
+                    html += '</ul>';
+                    enLista = false;
+                }
+                html += '<h6 class="font-weight-bold mt-3 mb-2" style="color:#0B4F6C;">' + escapeHtml(t) + '</h6>';
+            } else {
+                if (enLista) {
+                    html += '</ul>';
+                    enLista = false;
+                }
+                html += '<p class="mb-2">' + escapeHtml(t) + '</p>';
+            }
+        });
+        if (enLista) html += '</ul>';
+        return html;
+    }
+
     function abrirModalAplicar(datos) {
         $('#vacante_id').val(datos.id);
         $('#applyModalLabel').text('Aplicar a la Vacante: ' + datos.nombre + ' — ' + datos.empresa);
-        $('#descripcionTexto').text(datos.descripcion).css('white-space', 'pre-line');
+        $('#descripcionTexto').html(formatearDescripcionVacante(datos.descripcion));
         $('#descripcionOferta').show();
         $('#applyModal').modal('show');
     }
@@ -335,7 +383,7 @@ document.addEventListener("DOMContentLoaded", function() {
         $('#detVacEmpresa').text(vacanteSeleccionada.empresa);
         $('#detVacUbicacion').text(vacanteSeleccionada.ubicacion);
         $('#detVacFecha').text(vacanteSeleccionada.fecha);
-        $('#detVacDescripcion').text(vacanteSeleccionada.descripcion);
+        $('#detVacDescripcion').html(formatearDescripcionVacante(vacanteSeleccionada.descripcion));
         $('#detalleVacanteModal').modal('show');
     });
 
