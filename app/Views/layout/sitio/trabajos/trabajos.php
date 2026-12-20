@@ -44,10 +44,24 @@
                                 <p class="blog-text"><?= esc($v['ubicacion']) ?></p>
                                 <p class="blog-text"><?= htmlspecialchars_decode($v['descripcion']) ?></p>
 
-                                <button class="btn btn-primary apply-btn" data-id="<?= esc($v['id']) ?>"
-                                    data-nombre="<?= esc($v['nombre']) ?>" data-empresa="<?= esc($v['empresa']) ?>"
-                                    data-descripcion="<?= esc($v['descripcion']) ?>" data-bs-toggle="modal"
-                                    data-bs-target="#applyModal">Aplicar</button>
+                                <div class="d-flex flex-wrap align-items-center mt-3" style="gap: 10px;">
+                                    <button type="button" class="btn btn-outline-primary ver-vacante-btn"
+                                        data-id="<?= esc($v['id']) ?>"
+                                        data-nombre="<?= esc($v['nombre']) ?>"
+                                        data-empresa="<?= esc($v['empresa']) ?>"
+                                        data-ubicacion="<?= esc($v['ubicacion']) ?>"
+                                        data-fecha="<?= esc($v['dia'] . ' ' . $v['mes']) ?>"
+                                        data-descripcion="<?= esc($v['descripcion']) ?>">
+                                        <i class="fas fa-eye mr-1"></i> Ver más
+                                    </button>
+                                    <button type="button" class="btn btn-primary apply-btn"
+                                        data-id="<?= esc($v['id']) ?>"
+                                        data-nombre="<?= esc($v['nombre']) ?>"
+                                        data-empresa="<?= esc($v['empresa']) ?>"
+                                        data-descripcion="<?= esc($v['descripcion']) ?>">
+                                        <i class="fas fa-paper-plane mr-1"></i> Aplicar
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -60,14 +74,49 @@
 </div>
 <!-- Blog End -->
 
+<!-- Modal Ver Más (Detalle completo de la vacante) -->
+<div class="modal fade" id="detalleVacanteModal" tabindex="-1" role="dialog" aria-labelledby="detalleVacanteLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0B4F6C 0%, #0E7490 100%);">
+                <h5 class="modal-title text-white" id="detalleVacanteLabel">Detalle de la Vacante</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity:0.9;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 10px;">
+                    <span class="badge px-3 py-2" style="background:#f0f9ff;color:#0B4F6C;border:1px solid #bae6fd;font-size:13px;">
+                        <i class="fas fa-building mr-1"></i> <span id="detVacEmpresa"></span>
+                    </span>
+                    <span class="badge px-3 py-2" style="background:#f0f9ff;color:#0B4F6C;border:1px solid #bae6fd;font-size:13px;">
+                        <i class="fas fa-map-marker-alt mr-1"></i> <span id="detVacUbicacion"></span>
+                    </span>
+                    <span class="badge px-3 py-2" style="background:#f0f9ff;color:#0B4F6C;border:1px solid #bae6fd;font-size:13px;">
+                        <i class="fas fa-calendar-alt mr-1"></i> Publicada: <span id="detVacFecha"></span>
+                    </span>
+                </div>
+                <div class="p-3 rounded" style="background:#f8fafc;border:1px solid #e2e8f0;line-height:1.7;color:#334155;white-space:pre-line;" id="detVacDescripcion"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" id="btnAplicarDesdeDetalle">
+                    <i class="fas fa-paper-plane mr-1"></i> Aplicar a esta vacante
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal de Aplicación -->
 <div class="modal fade" id="applyModal" tabindex="-1" role="dialog" aria-labelledby="applyModalLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
-            <div class="modal-header" style="background-color: #0B4F6C;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0B4F6C 0%, #0E7490 100%);">
                 <h5 class="modal-title" style="color:white;" id="applyModalLabel">Aplicar a la Vacante</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity:0.9;">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -262,12 +311,50 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    $('.apply-btn').on('click', function() {
-        $('#vacante_id').val($(this).data('id'));
-        $('#applyModalLabel').text(
-            `Aplicar a la Vacante:  ${$(this).data('nombre')} en ${$(this).data('empresa')}`);
-        $('#descripcionTexto').html($(this).data('descripcion'));
+    let vacanteSeleccionada = null;
+
+    function abrirModalAplicar(datos) {
+        $('#vacante_id').val(datos.id);
+        $('#applyModalLabel').text('Aplicar a la Vacante: ' + datos.nombre + ' — ' + datos.empresa);
+        $('#descripcionTexto').text(datos.descripcion).css('white-space', 'pre-line');
         $('#descripcionOferta').show();
+        $('#applyModal').modal('show');
+    }
+
+    $(document).on('click', '.ver-vacante-btn', function() {
+        const $btn = $(this);
+        vacanteSeleccionada = {
+            id: $btn.data('id'),
+            nombre: $btn.data('nombre'),
+            empresa: $btn.data('empresa'),
+            ubicacion: $btn.data('ubicacion'),
+            fecha: $btn.data('fecha'),
+            descripcion: $btn.data('descripcion')
+        };
+        $('#detalleVacanteLabel').text(vacanteSeleccionada.nombre);
+        $('#detVacEmpresa').text(vacanteSeleccionada.empresa);
+        $('#detVacUbicacion').text(vacanteSeleccionada.ubicacion);
+        $('#detVacFecha').text(vacanteSeleccionada.fecha);
+        $('#detVacDescripcion').text(vacanteSeleccionada.descripcion);
+        $('#detalleVacanteModal').modal('show');
+    });
+
+    $('#btnAplicarDesdeDetalle').on('click', function() {
+        if (!vacanteSeleccionada) return;
+        $('#detalleVacanteModal').modal('hide');
+        setTimeout(function() {
+            abrirModalAplicar(vacanteSeleccionada);
+        }, 300);
+    });
+
+    $(document).on('click', '.apply-btn', function() {
+        const $btn = $(this);
+        abrirModalAplicar({
+            id: $btn.data('id'),
+            nombre: $btn.data('nombre'),
+            empresa: $btn.data('empresa'),
+            descripcion: $btn.data('descripcion')
+        });
     });
 
     $('#applyForm').on('submit', function(e) {
