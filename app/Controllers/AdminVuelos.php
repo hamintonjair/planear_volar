@@ -89,22 +89,72 @@ class AdminVuelos extends BaseController
     // actualizar estado
     public function updateEstado()
     {
-        $request = $this->request->getPost();
-        // Actualizar el estado
-        $result = $this->v_reservas->update($request['id'], ['estado' => $request['estado']]);
+        $id = (int) $this->request->getPost('id');
+        $estado = trim((string) $this->request->getPost('estado'));
+        $asuntoPersonalizado = trim((string) $this->request->getPost('asunto'));
+        $mensajePersonalizado = trim((string) $this->request->getPost('mensaje'));
+        $enviarCorreo = $this->request->getPost('enviar_correo') !== '0';
 
-        if ($result) {
-            $response = [
-                'success' => true,
-                'message' => 'Estado de solicitud actualizado correctamente.'
-            ];
-        } else {
-            $response = [
+        $solicitud = $this->v_reservas->find($id);
+        if (!$solicitud) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Solicitud no encontrada.'
+            ]);
+        }
+
+        $result = $this->v_reservas->update($id, ['estado' => $estado]);
+        if (!$result) {
+            return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error al actualizar el estado de la solicitud.'
-            ];
+            ]);
         }
-        return $this->response->setJSON($response);
+
+        $emailSent = false;
+        $emailMsg = '';
+        if ($enviarCorreo && !empty($solicitud['correo'])) {
+            $notif = new NotificacionService();
+            $nombre = trim(($solicitud['nombre'] ?? '') . ' ' . ($solicitud['apellido'] ?? ''));
+            $asunto = $asuntoPersonalizado !== ''
+                ? $asuntoPersonalizado
+                : 'Actualización de tu solicitud de vuelo — Brisa & Destino';
+
+            $regreso = (!empty($solicitud['fecha_regreso']) && $solicitud['fecha_regreso'] !== '0000-00-00')
+                ? $solicitud['fecha_regreso']
+                : 'Solo ida';
+
+            $resumenRuta = '<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 16px;margin-bottom:14px;">'
+                . '<div style="font-size:15px;font-weight:700;color:#0B4F6C;">'
+                . htmlspecialchars(strtoupper((string) $solicitud['desde']), ENT_QUOTES, 'UTF-8')
+                . ' &#9992; '
+                . htmlspecialchars(strtoupper((string) $solicitud['hacia']), ENT_QUOTES, 'UTF-8')
+                . '</div>'
+                . '<div style="font-size:12.5px;color:#334155;margin-top:4px;">'
+                . '<strong>Ida:</strong> ' . htmlspecialchars((string) $solicitud['fecha_ida'], ENT_QUOTES, 'UTF-8')
+                . ' &bull; <strong>Regreso:</strong> ' . htmlspecialchars($regreso, ENT_QUOTES, 'UTF-8')
+                . ' &bull; <strong>Pasajeros:</strong> ' . htmlspecialchars((string) $solicitud['cantidad_pasajeros'], ENT_QUOTES, 'UTF-8')
+                . ' &bull; <strong>Estado:</strong> ' . htmlspecialchars($estado, ENT_QUOTES, 'UTF-8')
+                . '</div></div>';
+
+            if ($mensajePersonalizado !== '') {
+                $cuerpoHtml = $resumenRuta . '<div style="white-space:pre-line;line-height:1.7;">' . nl2br(htmlspecialchars($mensajePersonalizado, ENT_QUOTES, 'UTF-8')) . '</div>';
+            } else {
+                $cuerpoHtml = $resumenRuta . '<p>Hola <strong>' . htmlspecialchars($nombre ?: 'Viajero', ENT_QUOTES, 'UTF-8') . '</strong>, el estado de tu solicitud de vuelo en <strong>Brisa &amp; Destino</strong> ahora es: <strong>' . htmlspecialchars($estado, ENT_QUOTES, 'UTF-8') . '</strong>.</p>';
+            }
+
+            $resEmail = $notif->enviarCorreo($solicitud['correo'], $asunto, $cuerpoHtml);
+            $emailSent = !empty($resEmail['ok']);
+            $emailMsg = (string) ($resEmail['message'] ?? '');
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'email_sent' => $emailSent,
+            'message' => $emailSent
+                ? 'Estado actualizado a "' . $estado . '" y correo enviado a ' . $solicitud['correo'] . '.'
+                : 'Estado actualizado a "' . $estado . '". ' . ($emailMsg ?: ''),
+        ]);
     }
     // Mostrar el formulario para agregar un nuevo vuelo
     public function create()

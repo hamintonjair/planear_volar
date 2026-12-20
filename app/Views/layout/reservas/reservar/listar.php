@@ -128,7 +128,7 @@
             <div class="d-flex align-items-center justify-content-between small">
                 <div class="text-muted">Copyright &copy; 2026 Brisa &amp; Destino — Todos los derechos reservados</div>
                 <div>
-                    <a href="#" target="_blank" class="text-muted">Developer Jojama</a>
+                    <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" class="text-muted fw-semibold">Developer Jojama — Visite mi página web</a>
                 </div>
             </div>
         </div>
