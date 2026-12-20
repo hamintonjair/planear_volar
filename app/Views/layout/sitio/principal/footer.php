@@ -4,7 +4,7 @@
         <?php foreach ($configuracion as $con) { ?>
             <div class="col-lg-4 col-md-6 mb-5">
                 <a href="<?php echo base_url(); ?>" class="navbar-brand">
-                    <img src="<?php base_url(); ?>assets/img/logo.png" alt="planear volar" style="max-height: 80px; border-radius: 20px;">
+                    <img src="<?php echo base_url(); ?>assets/img/logo.png" alt="Logo" style="max-height: 80px; border-radius: 20px;">
                 </a>
                 <h6 class="text-white text-uppercase mt-4 mb-3" style="letter-spacing: 5px;">Síguenos</h6>
                 <div class="d-flex justify-content-start">
@@ -63,14 +63,13 @@
 
 
 <!-- JavaScript Libraries -->
-<script src="<?php echo base_url(); ?>assets/js/jquery-3.4.1/jquery-3.4.1.min.js"></script>
-<script src="<?php echo base_url(); ?>assets/js/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/lib/easing/easing.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/lib/owlcarousel/owl.carousel.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/lib/tempusdominus/js/moment.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/lib/tempusdominus/js/moment-timezone.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/js/sweetalert.min.js"></script>
 
 <!-- Contact Javascript File -->
@@ -78,7 +77,7 @@
 <script src="<?php echo base_url(); ?>assets/mail/contact.js"></script>
 
 <!-- Template Javascript -->
-<script src="<?php echo base_url(); ?>assets/js/main.js"></script>
+<script src="<?php echo base_url(); ?>assets/js/main.js?v=20261220"></script>
 <script src="<?php echo base_url(); ?>assets/js/admin/function_sitio.js"></script>
 <script src="<?php echo base_url(); ?>assets/js/admin/function_admin.js"></script>
 
