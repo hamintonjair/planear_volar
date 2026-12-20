@@ -45,16 +45,23 @@ class PaqueteFotoModel extends Model
         }
     }
 
-    public static function resolverUrlFoto(?string $foto): string
+    public static function resolverUrlFoto(?string $foto, ?string $defaultUpload = null): string
     {
         $foto = trim((string) $foto);
         if ($foto === '') {
-            return base_url('assets/img/logo.png?v=20261220');
+            return $defaultUpload ? base_url('uploads/' . ltrim($defaultUpload, '/')) : base_url('assets/img/logo.png?v=20261220');
         }
         if (strpos($foto, 'data:image/') === 0 || strpos($foto, 'http://') === 0 || strpos($foto, 'https://') === 0) {
             return $foto;
         }
-        return base_url('uploads/' . ltrim($foto, '/'));
+        $rel = ltrim($foto, '/');
+        if (defined('FCPATH') && !file_exists(FCPATH . 'uploads/' . $rel)) {
+            if ($defaultUpload && file_exists(FCPATH . 'uploads/' . ltrim($defaultUpload, '/'))) {
+                return base_url('uploads/' . ltrim($defaultUpload, '/'));
+            }
+            return base_url('assets/img/logo.png?v=20261220');
+        }
+        return base_url('uploads/' . $rel);
     }
 
     public function listarPorPaquete(int $paqueteId): array

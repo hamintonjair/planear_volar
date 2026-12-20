@@ -1,20 +1,25 @@
 document.addEventListener("DOMContentLoaded", function () {
-    // Botón para habilitar la edición
-    document.getElementById("btnHabilitar").addEventListener("click", function () {
-        let formElements = document.querySelectorAll("#frmAcercaDe input, #frmAcercaDe textarea");
-        formElements.forEach(function (element) {
-            element.disabled = false;
+    const frm = document.getElementById("frmAcercaDe");
+    if (!frm) return;
+
+    const btnHabilitar = document.getElementById("btnHabilitar");
+    const btnGuardar = document.getElementById("btnGuardar");
+    const inputImagen = document.getElementById("imagen");
+    const imgPreview = document.getElementById("imgPreview");
+
+    if (btnHabilitar) {
+        btnHabilitar.addEventListener("click", function () {
+            let formElements = document.querySelectorAll("#frmAcercaDe input, #frmAcercaDe textarea");
+            formElements.forEach(function (element) {
+                element.disabled = false;
+            });
+            if (btnGuardar) btnGuardar.disabled = false;
         });
-        document.getElementById("btnGuardar").disabled = false;
-    });
-    document.querySelector('#frmAcercaDe').reset();
+    }
 
-    // Manejo del formulario de "Acerca de Nosotros"
     $("#frmAcercaDe").on("submit", function (event) {
-        event.preventDefault(); // Prevenir el envío del formulario por defecto
+        event.preventDefault();
         let base_url = "/";
-
-        // Crear un nuevo objeto FormData con los datos del formulario
         let formData = new FormData(this);
 
         $.ajax({
@@ -23,24 +28,29 @@ document.addEventListener("DOMContentLoaded", function () {
             data: formData,
             contentType: false,
             processData: false,
+            dataType: 'json',
             success: function (response) {
                 if (response.ok) {
+                    if (response.imagen_url && imgPreview) {
+                        imgPreview.src = response.imagen_url;
+                        imgPreview.style.display = 'block';
+                    }
+                    if (inputImagen) inputImagen.value = '';
                     swal({
                         title: "Acerca de Nosotros",
-                        text: response.message,
+                        text: response.message || response.post || "Actualizado correctamente.",
                         icon: "success",
                         button: "OK",
                     });
-                    // Deshabilitar el formulario nuevamente
                     let formElements = document.querySelectorAll("#frmAcercaDe input, #frmAcercaDe textarea");
                     formElements.forEach(function (element) {
                         element.disabled = true;
                     });
-                    document.getElementById("btnGuardar").disabled = true;
+                    if (btnGuardar) btnGuardar.disabled = true;
                 } else {
                     swal({
                         title: "Error",
-                        text: response.message,
+                        text: response.message || response.post || "No se pudo actualizar.",
                         icon: "error",
                         button: "OK",
                     });
@@ -48,25 +58,26 @@ document.addEventListener("DOMContentLoaded", function () {
             },
             error: function (xhr, status, error) {
                 console.error('Error al actualizar información:', error);
+                swal("Error", "No se pudo actualizar la información.", "error");
             }
         });
     });
 
-    // Cargar los datos de "Acerca de Nosotros" cuando la página se carga
-    cargarAcercaDe();
-
-    // Vista previa de la imagen
-    document.getElementById("imagen").addEventListener("change", function () {
-        const file = this.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                document.getElementById("imgPreview").src = e.target.result;
-                document.getElementById("imgPreview").style.display = 'block';
+    if (inputImagen && imgPreview) {
+        inputImagen.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    imgPreview.src = e.target.result;
+                    imgPreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
             }
-            reader.readAsDataURL(file);
-        }
-    });
+        });
+    }
+
+    cargarAcercaDe();
 });
 
 function cargarAcercaDe() {
@@ -80,17 +91,9 @@ function cargarAcercaDe() {
                 $('#idacerca').val(response.data.id);
                 $('#nombre').val(response.data.nombre);
                 $('#descripcion').val(response.data.descripcion);
-                if (response.data.imagen) {
-                    $('#imgPreview').attr('src', base_url + 'uploads/' + response.data.imagen).show();
-
+                if (response.data.imagen_url) {
+                    $('#imgPreview').attr('src', response.data.imagen_url).show();
                 }
-            } else {
-                swal({
-                    title: "Error",
-                    text: "No se pudieron cargar los datos de 'Acerca de Nosotros'",
-                    icon: "error",
-                    button: "OK",
-                });
             }
         },
         error: function (xhr, status, error) {
