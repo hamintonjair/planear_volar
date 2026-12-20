@@ -35,6 +35,9 @@ class AdminNotificaciones extends BaseController
 
     public function index()
     {
+        if (!session()->get('activo')) {
+            return redirect()->to(base_url('login'));
+        }
         if (!$this->tienePermiso()) {
             echo view('layout/usuario/no_permisos');
             return;
