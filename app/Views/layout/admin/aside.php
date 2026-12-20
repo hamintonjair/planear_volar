@@ -3,12 +3,23 @@
         <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
             <div class="sb-sidenav-menu">
                 <div class="nav">
-                    <?php 
+                    <?php
                     $session = session();
-                    $nombre = $session->get('nombre');
-                    $apellido = $session->get('apellido')
-                    ; ?>
-                    <div class="sb-sidenav-menu-heading"><h4><?php echo $nombre, ' ',$apellido ?></h4></div>
+                    $nombre = trim((string) $session->get('nombre'));
+                    $apellido = trim((string) $session->get('apellido'));
+                    $rol = trim((string) ($session->get('rol') ?: 'Usuario'));
+                    $iniciales = strtoupper(mb_substr($nombre, 0, 1) . mb_substr($apellido, 0, 1));
+                    if ($iniciales === '') { $iniciales = 'U'; }
+                    ?>
+                    <div class="pv-user-card">
+                        <div class="pv-user-avatar"><?php echo htmlspecialchars($iniciales, ENT_QUOTES, 'UTF-8'); ?></div>
+                        <div class="pv-user-info">
+                            <div class="pv-user-name" title="<?php echo htmlspecialchars($nombre . ' ' . $apellido, ENT_QUOTES, 'UTF-8'); ?>">
+                                <?php echo htmlspecialchars($nombre . ' ' . $apellido, ENT_QUOTES, 'UTF-8'); ?>
+                            </div>
+                            <span class="pv-user-role"><?php echo htmlspecialchars($rol, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                    </div>
                     <a class="nav-link" href="<?php echo base_url(); ?>dashboard">
                         <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
                         Dashboard

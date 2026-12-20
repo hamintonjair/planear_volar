@@ -71,3 +71,54 @@
     background-color: #0B4F6C !important;
     border-color: #0B4F6C !important;
 }
+
+.pv-user-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 14px 12px 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(186, 230, 253, 0.16);
+}
+
+.pv-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38BDF8 0%, #0891B2 100%);
+    color: #083344;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pv-user-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.pv-user-name {
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pv-user-role {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2);
+    color: #bae6fd;
+    font-size: 11px;
+    font-weight: 600;
+}
