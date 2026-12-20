@@ -19,7 +19,9 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 
 RUN echo "error_reporting = E_ALL & ~E_DEPRECATED & ~E_NOTICE" > /usr/local/etc/php/conf.d/ci4.ini \
-    && echo "display_errors = Off" >> /usr/local/etc/php/conf.d/ci4.ini
+    && echo "display_errors = Off" >> /usr/local/etc/php/conf.d/ci4.ini \
+    && echo "upload_max_filesize = 10M" >> /usr/local/etc/php/conf.d/ci4.ini \
+    && echo "post_max_size = 12M" >> /usr/local/etc/php/conf.d/ci4.ini
 
 WORKDIR /var/www/html
 COPY . /var/www/html/

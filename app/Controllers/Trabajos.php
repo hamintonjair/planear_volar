@@ -51,52 +51,94 @@ class Trabajos extends BaseController
             'ciudad' => 'required|string',
             'otros_estudios' => 'permit_empty',
             'idiomas' => 'permit_empty',
-            'curriculum' => 'uploaded[curriculum]|max_size[curriculum,4096]|ext_in[curriculum,pdf,doc,docx]',
+            'curriculum' => [
+                'rules' => 'uploaded[curriculum]|max_size[curriculum,6144]|ext_in[curriculum,pdf,doc,docx]',
+                'errors' => [
+                    'uploaded' => 'Debes adjuntar tu currículum (PDF, DOC o DOCX).',
+                    'max_size' => 'El currículum supera el peso máximo permitido de 6 MB.',
+                    'ext_in'   => 'Formato no permitido. Solo se aceptan archivos PDF, DOC o DOCX.',
+                ],
+            ],
         ]);
 
         if (!$validation->withRequest($this->request)->run()) {
+            $errors = $validation->getErrors();
+            $firstErr = !empty($errors) ? reset($errors) : 'Revisa los campos obligatorios del formulario.';
             return $this->response->setJSON([
                 'success' => false,
-                'errors' => $validation->getErrors(),
+                'message' => $firstErr,
+                'errors'  => $errors,
             ]);
         }
+
+        $otrosPost = $request->getPost('otros_estudios');
+        $idiomasPost = $request->getPost('idiomas');
+        $otrosLimpios = is_array($otrosPost) ? array_values(array_filter(array_map('trim', $otrosPost))) : [];
+        $idiomasLimpios = is_array($idiomasPost) ? array_values(array_filter(array_map('trim', $idiomasPost))) : [];
 
         // Guardar los datos de la solicitud
         $aplicacionModel = new \App\Models\AplicacionModel();
         $aplicacionData = [
             'vacante_id' => $request->getPost('vacante_id'),
-            'nombre' => $request->getPost('nombre'),
-            'apellidos' => $request->getPost('apellidos'),
-            'telefono' => $request->getPost('codigo_pais') . $request->getPost('telefono'),
-            'direccion' => $request->getPost('direccion'),
-            'correo' => $request->getPost('correo'),
-            'estudio' => $request->getPost('estudio'),
-            'profesion' => $request->getPost('profesion'),
+            'nombre' => trim((string) $request->getPost('nombre')),
+            'apellidos' => trim((string) $request->getPost('apellidos')),
+            'telefono' => trim((string) $request->getPost('codigo_pais')) . trim((string) $request->getPost('telefono')),
+            'direccion' => trim((string) $request->getPost('direccion')),
+            'correo' => trim((string) $request->getPost('correo')),
+            'estudio' => trim((string) $request->getPost('estudio')),
+            'profesion' => trim((string) $request->getPost('profesion')),
             'anio_inicio' => $request->getPost('anio_inicio'),
             'anio_final' => $request->getPost('anio_final'),
             'fecha_nacimiento' => $request->getPost('fecha_nacimiento'),
-            'ciudad' => $request->getPost('ciudad'),
-            'otros_estudios' => implode(", ", $request->getPost('otros_estudios')),
-            'idiomas' => implode(", ", $request->getPost('idiomas')),
+            'ciudad' => trim((string) $request->getPost('ciudad')),
+            'otros_estudios' => implode(', ', $otrosLimpios),
+            'idiomas' => implode(', ', $idiomasLimpios),
         ];
 
         // Guardar el archivo del curriculum
         $curriculum = $this->request->getFile('curriculum');
-        if ($curriculum->isValid() && !$curriculum->hasMoved()) {
+        $uploadedPath = null;
+        if ($curriculum && $curriculum->isValid() && !$curriculum->hasMoved()) {
             $newName = $curriculum->getRandomName();
             if ($curriculum->move(FCPATH . 'uploads', $newName)) {
                 $aplicacionData['curriculum'] = $newName;
+                $uploadedPath = FCPATH . 'uploads/' . $newName;
             } else {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'Error al mover el archivo del curriculum.',
+                    'message' => 'Error al subir el archivo del currículum.',
                     'error' => $curriculum->getErrorString()
                 ]);
             }
+        } else {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'El archivo del currículum no es válido o supera el límite de 6 MB.',
+            ]);
         }
 
-        // Insertar la aplicación en la base de datos
-        $aplicacionModel->insert($aplicacionData);
+        // Insertar la aplicación en la base de datos; si falla, eliminar archivo subido
+        try {
+            $inserted = $aplicacionModel->insert($aplicacionData);
+            if (!$inserted) {
+                if ($uploadedPath && file_exists($uploadedPath)) {
+                    @unlink($uploadedPath);
+                }
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No se pudo registrar tu postulación. El archivo cargado fue eliminado.',
+                ]);
+            }
+        } catch (\Throwable $e) {
+            if ($uploadedPath && file_exists($uploadedPath)) {
+                @unlink($uploadedPath);
+            }
+            log_message('error', 'Error insertando aplicacion vacante: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Ocurrió un error al guardar tu postulación. El archivo cargado fue eliminado.',
+            ]);
+        }
 
         $telefonoDestino = $request->getPost('codigo_pais') . $request->getPost('telefono');
         $this->sendSmsNotification($telefonoDestino, 'Aplicado');

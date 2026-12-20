@@ -47,7 +47,21 @@ class Home extends BaseController
         $data = $this->request->getPost();
 
         $result = $this->reservar->insert($data);
-        $message = $result ? 'Reserva registrada correctamente, un ejecutivo se contactara contigo para completar tu solicitud.' : 'Error al registrar la reserva.';
+        if ($result && !empty($data['correo'])) {
+            try {
+                $notif = new \App\Libraries\NotificacionService();
+                $nombre = htmlspecialchars(trim((string) ($data['nombre'] ?? '') . ' ' . (string) ($data['apellidos'] ?? '')), ENT_QUOTES, 'UTF-8');
+                $notif->enviarCorreo(
+                    (string) $data['correo'],
+                    'Solicitud de reserva recibida — Brisa & Destino',
+                    '<p>Hola <strong>' . ($nombre ?: 'Viajero') . '</strong>,</p>' .
+                    '<p>Hemos recibido tu solicitud de reserva en <strong>Brisa &amp; Destino</strong>. Muy pronto un asesor se pondrá en contacto contigo para confirmar todos los detalles de tu viaje.</p>'
+                );
+            } catch (\Throwable $e) {
+                log_message('error', 'Error enviando correo en Home::reservar: ' . $e->getMessage());
+            }
+        }
+        $message = $result ? 'Reserva registrada correctamente, un ejecutivo se contactará contigo para completar tu solicitud.' : 'Error al registrar la reserva.';
         $response = [
             'ok' => $result,
             'message' => $message
