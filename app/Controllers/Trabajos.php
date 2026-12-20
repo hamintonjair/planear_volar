@@ -140,33 +140,23 @@ class Trabajos extends BaseController
             ]);
         }
 
-        $telefonoDestino = $request->getPost('codigo_pais') . $request->getPost('telefono');
-        $this->sendSmsNotification($telefonoDestino, 'Aplicado');
-
         $correoAspirante = (string) $request->getPost('correo');
         $nombreAspirante = trim((string) $request->getPost('nombre') . ' ' . (string) $request->getPost('apellidos'));
         if ($correoAspirante !== '') {
             $notif = new NotificacionService();
             $notif->enviarCorreo(
                 $correoAspirante,
-                'Postulación recibida — BRISA & DESTINO',
+                'Postulación recibida — Brisa & Destino',
                 '<p>Hola <strong>' . htmlspecialchars($nombreAspirante, ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
                 '<p>Hemos recibido correctamente tu postulación en <strong>Brisa &amp; Destino</strong>.</p>' .
                 '<p><strong>Estado actual:</strong> Aplicado</p>' .
-                '<p>Te notificaremos por correo y/o SMS cualquier actualización en tu proceso de selección.</p>'
+                '<p>Te notificaremos por correo electrónico cualquier actualización en tu proceso de selección.</p>'
             );
         }
 
         return $this->response->setJSON([
             'success' => true,
-            'message' => 'Solicitud enviada correctamente. Te notificaremos por correo y/o SMS sobre el estado de tu aplicación.',
+            'message' => 'Solicitud enviada correctamente. Te notificaremos por correo electrónico sobre el estado de tu aplicación.',
         ]);
-    }
-    // enviar notificacion al telefono (configurado desde Administración > Correo y SMS)
-    private function sendSmsNotification($to, $estado)
-    {
-        $notif = new NotificacionService();
-        $messageBody = "Estimado/a, hemos recibido tu postulación en BRISA & DESTINO. Estado actual: $estado. Te informaremos de cualquier novedad.";
-        $notif->enviarSms((string) $to, $messageBody);
     }
 }

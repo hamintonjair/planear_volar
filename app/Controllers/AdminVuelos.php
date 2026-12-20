@@ -207,12 +207,11 @@ class AdminVuelos extends BaseController
             $result = $this->v_reservas->insert($data);
             // Verificar si la consulta se ejecutó correctamente
             if ($result) {
-                $this->sendSmsNotification((string) $telefono);
                 if (!empty($correo)) {
                     $notif = new NotificacionService();
                     $notif->enviarCorreo(
                         (string) $correo,
-                        'Solicitud de vuelo recibida — BRISA & DESTINO',
+                        'Solicitud de vuelo recibida — Brisa & Destino',
                         '<p>Hola <strong>' . htmlspecialchars(trim($nombre . ' ' . $apellido), ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
                         '<p>Hemos recibido tu solicitud de vuelo con los siguientes datos:</p>' .
                         '<ul><li><strong>Origen:</strong> ' . htmlspecialchars((string) $desde, ENT_QUOTES, 'UTF-8') . '</li>' .
@@ -233,12 +232,5 @@ class AdminVuelos extends BaseController
             // Si no es una petición AJAX, redirigir o devolver un error
             return $this->response->setJSON(['success' => false, 'error' => 'Acceso no autorizado']);
         }
-    }
-    // enviar notificacion al telefono (configurado desde Administración > Correo y SMS)
-    private function sendSmsNotification($to)
-    {
-        $notif = new NotificacionService();
-        $messageBody = "Estimado/a, un ejecutivo se contactará contigo para brindarte la información sobre tu viaje. Recuerda que BRISA & DESTINO es tu aliado #1.";
-        $notif->enviarSms((string) $to, $messageBody);
     }
 }

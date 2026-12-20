@@ -289,13 +289,13 @@
                     </div>
                     <h1 class="pv-brand-title">Brisa &amp; Destino</h1>
                     <p class="pv-brand-desc">
-                        Gestiona paquetes turísticos, destinos, solicitudes de vuelos, reservas con facturación PDF y notificaciones por correo y SMS desde un solo lugar.
+                        Gestiona paquetes turísticos, destinos, solicitudes de vuelos, reservas con facturación PDF y notificaciones automáticas por correo electrónico desde un solo lugar.
                     </p>
                 </div>
                 <ul class="pv-features">
                     <li><i class="fas fa-check-circle"></i> Control de reservas, abonos y facturas PDF</li>
                     <li><i class="fas fa-check-circle"></i> Gestión de vuelos, guías, ofertas y vacantes</li>
-                    <li><i class="fas fa-check-circle"></i> Correo (Brevo / Resend / SMTP) y SMS Twilio</li>
+                    <li><i class="fas fa-check-circle"></i> Notificaciones por Correo (Brevo / Resend / SMTP)</li>
                 </ul>
             </div>
 

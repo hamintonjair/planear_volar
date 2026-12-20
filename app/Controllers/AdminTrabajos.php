@@ -245,14 +245,12 @@ class AdminTrabajos extends BaseController
         $aplicacion = $aplicacionModel->find($id);
         
         if ($aplicacionModel->update($id, ['estado' => $estado])) {
-            // Enviar notificación por SMS y Correo
-            $this->sendSmsNotification($aplicacion['telefono'] ?? '', $estado);
             if (!empty($aplicacion['correo'])) {
                 $notif = new NotificacionService();
                 $nombre = trim(($aplicacion['nombre'] ?? '') . ' ' . ($aplicacion['apellidos'] ?? ''));
                 $notif->enviarCorreo(
                     $aplicacion['correo'],
-                    'Actualización de tu postulación — BRISA & DESTINO',
+                    'Actualización de tu postulación — Brisa & Destino',
                     '<p>Hola <strong>' . htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
                     '<p>El estado de tu postulación en <strong>Brisa &amp; Destino</strong> ha cambiado a: <strong>' . htmlspecialchars((string) $estado, ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
                 );
@@ -262,12 +260,4 @@ class AdminTrabajos extends BaseController
             return $this->response->setJSON(['success' => false]);
         }
     }
-    // enviar mensaje al celular de la notificacion (configurado desde Administración > Correo y SMS)
-    private function sendSmsNotification($to, $estado)
-    {
-        $notif = new NotificacionService();
-        $messageBody = "Estimado/a, el estado de su aplicación en BRISA & DESTINO ha cambiado a: $estado";
-        $notif->enviarSms((string) $to, $messageBody);
-    }
-
 }

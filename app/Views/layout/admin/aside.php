@@ -37,8 +37,8 @@
                                 Configuración
                             </a>
                             <a class="nav-link" href="<?php echo base_url(); ?>notificaciones">
-                                <div class="sb-nav-link-icon"><i class="fas fa-bell"></i></div>
-                                Correo y SMS
+                                <div class="sb-nav-link-icon"><i class="fas fa-envelope-open-text"></i></div>
+                                Correo Electrónico
                             </a>
                             <a class="nav-link" href="<?php echo base_url(); ?>usuarios">
                                 <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>

@@ -36,20 +36,6 @@ class NotificacionConfigModel extends Model
                 PRIMARY KEY (`id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
         ");
-
-        $this->db->query("
-            CREATE TABLE IF NOT EXISTS `configuracion_sms` (
-                `id` INT(11) NOT NULL AUTO_INCREMENT,
-                `proveedor` VARCHAR(30) NOT NULL DEFAULT 'twilio',
-                `account_sid` VARCHAR(150) NULL,
-                `auth_token` TEXT NULL,
-                `from_number` VARCHAR(40) NULL,
-                `codigo_pais_default` VARCHAR(10) NOT NULL DEFAULT '+57',
-                `activo` TINYINT(1) NOT NULL DEFAULT 0,
-                `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                PRIMARY KEY (`id`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
-        ");
     }
 
     // ==================== CORREO ====================
@@ -144,38 +130,5 @@ class NotificacionConfigModel extends Model
                     ->update(['es_predeterminada' => 1]);
             }
         }
-    }
-
-    // ==================== SMS (TWILIO) ====================
-
-    public function obtenerSms(): array
-    {
-        $row = $this->db->table('configuracion_sms')->orderBy('id', 'ASC')->get()->getRowArray();
-        if (!$row) {
-            return [
-                'id' => null,
-                'proveedor' => 'twilio',
-                'account_sid' => '',
-                'auth_token' => '',
-                'from_number' => '',
-                'codigo_pais_default' => '+57',
-                'activo' => 0,
-            ];
-        }
-        return $row;
-    }
-
-    public function guardarSms(array $data): bool
-    {
-        $existing = $this->db->table('configuracion_sms')->orderBy('id', 'ASC')->get()->getRowArray();
-        if ($existing) {
-            if (isset($data['auth_token']) && $data['auth_token'] === '') {
-                unset($data['auth_token']);
-            }
-            return (bool) $this->db->table('configuracion_sms')
-                ->where('id', $existing['id'])
-                ->update($data);
-        }
-        return (bool) $this->db->table('configuracion_sms')->insert($data);
     }
 }

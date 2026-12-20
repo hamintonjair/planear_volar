@@ -784,7 +784,7 @@ ALTER TABLE `facturas`
   ADD CONSTRAINT `facturas_ibfk_1` FOREIGN KEY (`reserva_id`) REFERENCES `reservas` (`id`);
 
 -- --------------------------------------------------------
--- Tablas de configuración de Notificaciones (Correo y SMS Twilio)
+-- Tabla de configuración de Correo Electrónico (Brevo / Resend / SMTP)
 -- --------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS `configuracion_correo` (
@@ -802,18 +802,6 @@ CREATE TABLE IF NOT EXISTS `configuracion_correo` (
   `es_predeterminada` tinyint(1) NOT NULL DEFAULT 0,
   `activo` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-CREATE TABLE IF NOT EXISTS `configuracion_sms` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `proveedor` varchar(30) NOT NULL DEFAULT 'twilio',
-  `account_sid` varchar(150) DEFAULT NULL,
-  `auth_token` text DEFAULT NULL,
-  `from_number` varchar(40) DEFAULT NULL,
-  `codigo_pais_default` varchar(10) NOT NULL DEFAULT '+57',
-  `activo` tinyint(1) NOT NULL DEFAULT 0,
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

@@ -141,49 +141,7 @@ class AdminNotificaciones extends BaseController
 
         $service = new NotificacionService();
         $html = '<p>¡Hola!</p><p>Este es un <strong>correo de prueba</strong> enviado desde el panel administrativo de <strong>Brisa &amp; Destino</strong>.</p><p>Tu servicio de correo electrónico está configurado y funcionando correctamente.</p>';
-        $res = $service->enviarCorreo($destino, 'Correo de prueba — BRISA & DESTINO', $html, $cuentaId);
-        return $this->response->setJSON($res);
-    }
-
-    public function obtenerSms()
-    {
-        if (!$this->tienePermiso()) {
-            return $this->response->setStatusCode(403)->setJSON(['ok' => false, 'message' => 'Sin permisos']);
-        }
-        $sms = $this->configModel->obtenerSms();
-        $sms['has_token'] = !empty($sms['auth_token']);
-        $sms['auth_token'] = '';
-        return $this->response->setJSON(['ok' => true, 'data' => $sms]);
-    }
-
-    public function guardarSms()
-    {
-        if (!$this->tienePermiso()) {
-            return $this->response->setStatusCode(403)->setJSON(['ok' => false, 'message' => 'Sin permisos']);
-        }
-        $data = [
-            'proveedor' => 'twilio',
-            'account_sid' => trim((string) $this->request->getPost('account_sid')),
-            'auth_token' => trim((string) $this->request->getPost('auth_token')),
-            'from_number' => trim((string) $this->request->getPost('from_number')),
-            'codigo_pais_default' => trim((string) $this->request->getPost('codigo_pais_default')) ?: '+57',
-            'activo' => $this->request->getPost('activo') ? 1 : 0,
-        ];
-        $ok = $this->configModel->guardarSms($data);
-        return $this->response->setJSON([
-            'ok' => $ok,
-            'message' => $ok ? 'Configuración de Twilio SMS guardada correctamente.' : 'No se pudo guardar la configuración SMS.',
-        ]);
-    }
-
-    public function probarSms()
-    {
-        if (!$this->tienePermiso()) {
-            return $this->response->setStatusCode(403)->setJSON(['ok' => false, 'message' => 'Sin permisos']);
-        }
-        $telefono = trim((string) $this->request->getPost('telefono_prueba'));
-        $service = new NotificacionService();
-        $res = $service->enviarSms($telefono, 'Hola desde BRISA & DESTINO: Este es un SMS de prueba. Tu integración con Twilio funciona correctamente.', true);
+        $res = $service->enviarCorreo($destino, 'Correo de prueba — Brisa & Destino', $html, $cuentaId);
         return $this->response->setJSON($res);
     }
 }

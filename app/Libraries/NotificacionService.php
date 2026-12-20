@@ -3,7 +3,6 @@
 namespace App\Libraries;
 
 use App\Models\NotificacionConfigModel;
-use Twilio\Rest\Client;
 
 class NotificacionService
 {
@@ -176,48 +175,6 @@ class NotificacionService
         } catch (\Throwable $e) {
             log_message('error', 'SMTP exception: ' . $e->getMessage());
             return ['ok' => false, 'message' => 'Excepción SMTP: ' . $e->getMessage()];
-        }
-    }
-
-    /**
-     * Envía un SMS usando las credenciales de Twilio configuradas en base de datos.
-     */
-    public function enviarSms(string $to, string $messageBody, bool $forzarPrueba = false): array
-    {
-        $cfg = $this->configModel->obtenerSms();
-
-        if (!$forzarPrueba && empty($cfg['activo'])) {
-            return ['ok' => false, 'message' => 'El servicio de SMS (Twilio) está desactivado.'];
-        }
-
-        $sid = trim((string) ($cfg['account_sid'] ?? ''));
-        $token = trim((string) ($cfg['auth_token'] ?? ''));
-        $from = trim((string) ($cfg['from_number'] ?? ''));
-        $prefijo = trim((string) ($cfg['codigo_pais_default'] ?: '+57'));
-
-        if ($sid === '' || $token === '' || $from === '') {
-            return ['ok' => false, 'message' => 'Faltan credenciales de Twilio (Account SID, Auth Token o Número remitente).'];
-        }
-
-        $destino = preg_replace('/\s+/', '', trim($to));
-        if ($destino === '') {
-            return ['ok' => false, 'message' => 'Número de teléfono destino vacío.'];
-        }
-        if (strpos($destino, '+') !== 0) {
-            $destino = $prefijo . ltrim($destino, '0');
-        }
-
-        try {
-            $twilio = new Client($sid, $token);
-            $message = $twilio->messages->create($destino, [
-                'from' => $from,
-                'body' => $messageBody,
-            ]);
-            log_message('info', 'SMS Twilio enviado: ' . $message->sid . ' a ' . $destino);
-            return ['ok' => true, 'message' => 'SMS enviado correctamente (SID: ' . $message->sid . ').'];
-        } catch (\Throwable $e) {
-            log_message('error', 'Error SMS Twilio: ' . $e->getMessage());
-            return ['ok' => false, 'message' => 'Error Twilio: ' . $e->getMessage()];
         }
     }
 
