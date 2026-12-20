@@ -241,24 +241,43 @@ class AdminTrabajos extends BaseController
         
         $id = $request->getPost('id');
         $estado = $request->getPost('estado');
+        $asuntoPersonalizado = trim((string) $request->getPost('asunto'));
+        $mensajePersonalizado = trim((string) $request->getPost('mensaje'));
         
         $aplicacionModel = new AplicacionModel();
         $aplicacion = $aplicacionModel->find($id);
         
-        if ($aplicacionModel->update($id, ['estado' => $estado])) {
+        if ($aplicacion && $aplicacionModel->update($id, ['estado' => $estado])) {
+            $emailSent = false;
+            $emailMsg = '';
             if (!empty($aplicacion['correo'])) {
                 $notif = new NotificacionService();
                 $nombre = trim(($aplicacion['nombre'] ?? '') . ' ' . ($aplicacion['apellidos'] ?? ''));
-                $notif->enviarCorreo(
-                    $aplicacion['correo'],
-                    'Actualización de tu postulación — Brisa & Destino',
-                    '<p>Hola <strong>' . htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
-                    '<p>El estado de tu postulación en <strong>Brisa &amp; Destino</strong> ha cambiado a: <strong>' . htmlspecialchars((string) $estado, ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
-                );
+                $asunto = $asuntoPersonalizado !== ''
+                    ? $asuntoPersonalizado
+                    : 'Actualización de tu postulación — Brisa & Destino';
+
+                if ($mensajePersonalizado !== '') {
+                    $cuerpoHtml = '<div style="margin-bottom:14px;"><span style="display:inline-block;background:#e0f2fe;color:#0B4F6C;border:1px solid #bae6fd;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;">Estado: ' . htmlspecialchars((string) $estado, ENT_QUOTES, 'UTF-8') . '</span></div>'
+                        . '<div style="white-space:pre-line;line-height:1.7;">' . nl2br(htmlspecialchars($mensajePersonalizado, ENT_QUOTES, 'UTF-8')) . '</div>';
+                } else {
+                    $cuerpoHtml = '<p>Hola <strong>' . htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
+                        '<p>El estado de tu postulación en <strong>Brisa &amp; Destino</strong> ha cambiado a: <strong>' . htmlspecialchars((string) $estado, ENT_QUOTES, 'UTF-8') . '</strong>.</p>';
+                }
+
+                $resEmail = $notif->enviarCorreo($aplicacion['correo'], $asunto, $cuerpoHtml);
+                $emailSent = !empty($resEmail['ok']);
+                $emailMsg = (string) ($resEmail['message'] ?? '');
             }
-            return $this->response->setJSON(['success' => true]);
+            return $this->response->setJSON([
+                'success' => true,
+                'email_sent' => $emailSent,
+                'message' => $emailSent
+                    ? 'Estado actualizado a "' . $estado . '" y correo enviado a ' . $aplicacion['correo'] . '.'
+                    : 'Estado actualizado a "' . $estado . '". ' . ($emailMsg ?: 'No se pudo enviar el correo (verifica Configuración de Correo).'),
+            ]);
         } else {
-            return $this->response->setJSON(['success' => false]);
+            return $this->response->setJSON(['success' => false, 'message' => 'No se pudo actualizar el estado.']);
         }
     }
 
