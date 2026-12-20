@@ -109,7 +109,7 @@ $destinoModel = new DestinoModel();; ?>
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="package-item bg-white mb-2" style="width: 350px; height: 500px; overflow: hidden; border-radius:30px;">
                         <div class="img-container">
-                            <img class="img-fluid" src="<?php echo base_url(); ?>uploads/<?php echo $paquete['foto']; ?>" style="cursor: pointer; width: 100%; height: auto;" alt="">
+                            <img class="img-fluid" src="<?php echo \App\Models\PaqueteFotoModel::resolverUrlFoto($paquete['foto']); ?>" data-toggle="modal" data-target="#descripcionModal" data-id="<?php echo $paquete['id']; ?>" style="cursor: pointer; width: 100%; height: 100%; object-fit: cover;" alt="<?php echo htmlspecialchars($paquete['nombre_paquete'], ENT_QUOTES, 'UTF-8'); ?>">
                         </div>
                         <div class="p-4">
                             <div class="d-flex justify-content-between mb-3">
@@ -158,32 +158,61 @@ $destinoModel = new DestinoModel();; ?>
 <!-- Packages End -->
 
 
-<!-- JavaScript para manejar el modal y la solicitud AJAX -->
-<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<!-- JavaScript para manejar el modal y la galería de fotos -->
 <script>
     $(document).ready(function() {
+        function initPkgGallery($modal) {
+            var $gallery = $modal.find('.pv-pkg-gallery');
+            if (!$gallery.length) return;
+            var $thumbs = $gallery.find('.pv-pkg-thumb');
+            var total = $thumbs.length;
+            if (total <= 1) return;
+            var current = 0;
+
+            function showSlide(idx) {
+                current = (idx + total) % total;
+                var $t = $thumbs.eq(current);
+                $gallery.find('#pvPkgMainImg').attr('src', $t.data('src'));
+                $thumbs.removeClass('active');
+                $t.addClass('active');
+                $gallery.find('#pvPkgCounter').text((current + 1) + ' / ' + total);
+            }
+
+            $thumbs.off('click').on('click', function() {
+                showSlide(parseInt($(this).data('index'), 10));
+            });
+            $gallery.find('.pv-pkg-prev').off('click').on('click', function() {
+                showSlide(current - 1);
+            });
+            $gallery.find('.pv-pkg-next').off('click').on('click', function() {
+                showSlide(current + 1);
+            });
+        }
+
         $('#descripcionModal').on('show.bs.modal', function(event) {
-            var button = $(event.relatedTarget); // Botón que disparó el modal
-            var paqueteId = button.data('id'); // Extraer el ID del paquete
-
+            var button = $(event.relatedTarget);
+            var paqueteId = button.data('id');
             var modal = $(this);
-            modal.find('.modal-body').html('Cargando...'); // Mensaje temporal mientras se carga la descripción
+            modal.find('.modal-title').text('Detalle del paquete');
+            modal.find('.modal-body').html('<div class="text-center py-5 text-muted"><i class="fa fa-spinner fa-spin fa-2x mb-2"></i><div>Cargando paquete...</div></div>');
 
-            // Realizar la solicitud AJAX
             $.ajax({
-                url: '<?php echo base_url(); ?>paquetes/descripcion/' + paqueteId, // URL de la solicitud
+                url: '<?php echo base_url(); ?>paquetes/descripcion/' + paqueteId,
                 type: 'GET',
-                dataType: 'json', // Esperamos una respuesta en formato JSON
+                dataType: 'json',
                 success: function(response) {
                     if (response.ok) {
-                        modal.find('.modal-body').html(response.data); // Actualizar el contenido del modal con la descripción
+                        if (response.titulo) {
+                            modal.find('.modal-title').text(response.titulo);
+                        }
+                        modal.find('.modal-body').html(response.data);
+                        initPkgGallery(modal);
                     } else {
-                        modal.find('.modal-body').html('Error al cargar la descripción.');
+                        modal.find('.modal-body').html('<div class="alert alert-warning">Error al cargar la descripción.</div>');
                     }
                 },
                 error: function() {
-                    modal.find('.modal-body').html('Ocurrió un error al cargar la descripción.');
+                    modal.find('.modal-body').html('<div class="alert alert-danger">Ocurrió un error al cargar la descripción.</div>');
                 }
             });
         });
@@ -194,7 +223,6 @@ $destinoModel = new DestinoModel();; ?>
 <style>
     .img-container {
         height: 200px;
-        /* Ajusta esta altura según sea necesario */
         overflow: hidden;
         position: relative;
     }
@@ -207,17 +235,151 @@ $destinoModel = new DestinoModel();; ?>
     }
 
     .modal-dialog.modal-lg {
-        max-width: 80%;
-        /* Ajusta el ancho del modal */
+        max-width: 880px;
     }
 
     .modal-header.bg-purple {
-        background-color: #0E7490;
-        /* Color morado */
+        background: linear-gradient(135deg, #0B4F6C 0%, #0E7490 100%);
     }
 
     .modal-header.bg-purple .close {
         color: white;
+        opacity: 0.9;
+    }
+
+    .pv-pkg-stage {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        background: #082032;
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pv-pkg-stage img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #082032;
+    }
+
+    .pv-pkg-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(11, 79, 108, 0.82);
+        color: #ffffff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+    }
+
+    .pv-pkg-nav:hover { background: #0E7490; }
+    .pv-pkg-prev { left: 12px; }
+    .pv-pkg-next { right: 12px; }
+
+    .pv-pkg-counter {
+        position: absolute;
+        bottom: 12px;
+        right: 14px;
+        background: rgba(0, 0, 0, 0.65);
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .pv-pkg-thumbs {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .pv-pkg-thumb {
+        border: 2px solid transparent;
+        border-radius: 8px;
+        padding: 0;
+        width: 78px;
+        height: 56px;
+        overflow: hidden;
+        cursor: pointer;
+        background: #e2e8f0;
+        flex-shrink: 0;
+        opacity: 0.72;
+        transition: all 0.2s;
+    }
+
+    .pv-pkg-thumb.active,
+    .pv-pkg-thumb:hover {
+        border-color: #0E7490;
+        opacity: 1;
+    }
+
+    .pv-pkg-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .pv-pkg-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pv-pkg-pill {
+        background: #f0f9ff;
+        color: #0B4F6C;
+        border: 1px solid #bae6fd;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .pv-pkg-price {
+        margin-left: auto;
+        background: linear-gradient(135deg, #0B4F6C 0%, #0E7490 100%);
+        color: #ffffff;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .pv-pkg-desc {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px 20px;
+        line-height: 1.65;
+        color: #334155;
+        font-size: 14.5px;
+    }
+
+    .pv-pkg-desc-title {
+        color: #0B4F6C;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 576px) {
+        .pv-pkg-stage { height: 240px; }
+        .pv-pkg-price { margin-left: 0; }
     }
 </style>
 

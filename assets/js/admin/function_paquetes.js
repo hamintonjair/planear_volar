@@ -1,6 +1,6 @@
 // listar
 document.addEventListener("DOMContentLoaded", function () {
-
+    if (!$('#TablePaquetes').length) return;
     let base_url = "/";
 
     $('#TablePaquetes').DataTable({
@@ -30,17 +30,93 @@ document.addEventListener("DOMContentLoaded", function () {
         "iDisplayLength": 10,
         "order": [[0, "desc"]]
     });
+
+    // Vista previa foto principal
+    $('#foto').on('change', function () {
+        const file = this.files && this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            $('#imgPreview').attr('src', e.target.result).show();
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Vista previa múltiples fotos adicionales
+    $('#fotos').on('change', function () {
+        const cont = $('#galeriaNuevasPreview');
+        cont.empty();
+        const files = this.files || [];
+        if (files.length > 0) {
+            cont.append('<div class="w-100 small text-success fw-semibold">Nuevas fotos por subir (' + files.length + '):</div>');
+        }
+        Array.from(files).forEach(function (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                cont.append(
+                    '<div class="position-relative border rounded p-1 bg-light" style="width:92px;height:72px;">' +
+                    '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;border-radius:4px;">' +
+                    '</div>'
+                );
+            };
+            reader.readAsDataURL(file);
+        });
+    });
 });
+
+function renderGaleriaExistente(galeria) {
+    const cont = $('#galeriaExistente');
+    cont.empty();
+    if (!galeria || !galeria.length) return;
+    cont.append('<div class="w-100 small text-muted fw-semibold">Fotos guardadas en la galería (' + galeria.length + '):</div>');
+    galeria.forEach(function (item) {
+        cont.append(
+            '<div class="position-relative border rounded p-1 bg-white" id="foto-gal-' + item.id + '" style="width:96px;height:76px;">' +
+            '<img src="' + item.url + '" style="width:100%;height:100%;object-fit:cover;border-radius:4px;">' +
+            '<button type="button" onclick="eliminarFotoGaleria(' + item.id + ')" title="Eliminar foto" ' +
+            'style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:none;background:#dc3545;color:#fff;font-size:12px;line-height:1;cursor:pointer;">&times;</button>' +
+            '</div>'
+        );
+    });
+}
+
+function eliminarFotoGaleria(fotoId) {
+    swal({
+        title: "¿Eliminar esta foto?",
+        text: "Se quitará de la galería del paquete.",
+        icon: "warning",
+        buttons: ["Cancelar", "Sí, eliminar"],
+        dangerMode: true,
+    }).then((ok) => {
+        if (!ok) return;
+        $.ajax({
+            url: '/paquetes/eliminarFoto/' + fotoId,
+            type: 'POST',
+            dataType: 'json',
+            success: function (res) {
+                if (res.ok) {
+                    $('#foto-gal-' + fotoId).remove();
+                    $('#TablePaquetes').DataTable().ajax.reload(null, false);
+                } else {
+                    swal("Error", res.message, "error");
+                }
+            }
+        });
+    });
+}
+
 // accionar el modal
 function openModalPaquetes() {
     document.getElementById('frmPaquetes').reset();
-    document.getElementById('imgPreview').style.display = 'none';
+    $('#idPaquetes').val('');
+    $('#imgPreview').attr('src', '').hide();
+    $('#galeriaExistente').empty();
+    $('#galeriaNuevasPreview').empty();
     document.getElementById('titleModal').innerText = 'Nuevo paquete';
     document.getElementById('btnText').innerText = 'Registrar';
-    document.querySelector('#frmPaquetes').reset();
-
     $('#ModalPaquetes').modal('show');
 }
+
 // editar
 function editarPaquete(id) {
     let base_url = "/";
@@ -52,27 +128,33 @@ function editarPaquete(id) {
         success: function (response) {
             if (response.ok) {
                 let data = response.data;
+                document.getElementById('frmPaquetes').reset();
+                $('#galeriaNuevasPreview').empty();
                 $('#idPaquetes').val(data.id);
                 $('#nombre_paquete').val(data.nombre_paquete);
-                $('#ciudad').val(data.ciudad_id);
                 $('#ciudad_id').val(data.ciudad_id).change();
-                $('#ciudad_id option:selected').text(data.ciudad_nombre);
-
                 $('#tiempo_estadia').val(data.tiempo_estadia);
                 $('#cant_personas').val(data.cant_personas);
                 $('#descripcion').val(data.descripcion);
                 $('#costo').val(data.costo);
-                $('#imgPreview').attr('src', base_url + 'uploads/' + data.foto).show();
+                if (data.foto_url) {
+                    $('#imgPreview').attr('src', data.foto_url).show();
+                } else {
+                    $('#imgPreview').hide();
+                }
+                renderGaleriaExistente(data.galeria || []);
                 $('#titleModal').text('Editar paquete');
                 $('#btnText').text('Actualizar');
                 $('#ModalPaquetes').modal('show');
             }
         }
     });
-};
-// actualizar y registrar
+}
 
+// actualizar y registrar
 document.addEventListener("DOMContentLoaded", function () {
+    if (!$('#frmPaquetes').length) return;
+
     $('#frmPaquetes').submit(function (e) {
         e.preventDefault();
         let formData = new FormData(this);
@@ -80,7 +162,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let base_url = "/";
 
         let url = base_url + 'paquetes/' + (id ? 'actualizar' : 'registrar');
-        if (!validarFormulario()) {
+        if (!validarFormulario(id)) {
             return false;
         }
         $.ajax({
@@ -94,29 +176,42 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (response.ok) {
                     $('#TablePaquetes').DataTable().ajax.reload();
                     $('#ModalPaquetes').modal('hide');
-                    swal("Paquetes turisticos", response.message, "success");
+                    swal("Paquetes turísticos", response.message, "success");
                     document.querySelector('#frmPaquetes').reset();
-
+                    $('#galeriaExistente').empty();
+                    $('#galeriaNuevasPreview').empty();
                 } else {
                     swal("Error", response.message, "error");
                 }
+            },
+            error: function () {
+                swal("Error", "Ocurrió un error al guardar el paquete.", "error");
             }
         });
     });
-    function validarFormulario() {
-        let nombre = $('#nombre_paquete').val();
-        let ciudad = $('#ciudad').val();
-        let tiempo_estadia = $('#tiempo_estadia').val();
-        let cant_personas = $('#cant_personas').val();
-        let descripcion = $('#descripcion').val();
-        let costo = $('#costo').val();
+
+    function validarFormulario(id) {
+        let nombre = $('#nombre_paquete').val().trim();
+        let ciudad = $('#ciudad_id').val();
+        let tiempo_estadia = $('#tiempo_estadia').val().trim();
+        let cant_personas = $('#cant_personas').val().trim();
+        let descripcion = $('#descripcion').val().trim();
+        let costo = $('#costo').val().trim();
         let foto = $('#foto').val();
 
-
-        if (nombre === "" || ciudad === "" || tiempo_estadia === "" || cant_personas === "" || descripcion === "" || costo === "" || foto === "") {
+        if (nombre === "" || !ciudad || ciudad === "0" || tiempo_estadia === "" || cant_personas === "" || descripcion === "" || costo === "") {
             swal({
-                title: "Error",
-                text: "Debe llenar todos los campos",
+                title: "Campos incompletos",
+                text: "Debe llenar todos los campos obligatorios.",
+                icon: "info",
+                button: "OK",
+            });
+            return false;
+        }
+        if (!id && foto === "") {
+            swal({
+                title: "Foto requerida",
+                text: "Debe seleccionar una foto principal de portada para el nuevo paquete.",
                 icon: "info",
                 button: "OK",
             });
@@ -125,6 +220,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return true;
     }
 });
+
 // eliminar
 function eliminarPaquete(id) {
     swal({
@@ -136,7 +232,6 @@ function eliminarPaquete(id) {
     }).then((willDelete) => {
         if (willDelete) {
             let base_url = "/";
-
             $.ajax({
                 url: base_url + 'paquetes/eliminar/' + id,
                 type: 'POST',
@@ -145,7 +240,7 @@ function eliminarPaquete(id) {
                     if (response.ok) {
                         $('#TablePaquetes').DataTable().ajax.reload();
                         swal({
-                            title: "Success",
+                            title: "Eliminado",
                             text: response.message,
                             icon: "success",
                             button: "OK",
@@ -154,16 +249,10 @@ function eliminarPaquete(id) {
                         swal("Error", response.message, "error");
                     }
                 },
-                error: function (xhr, status, error) {
-                    swal({
-                        title: "Error",
-                        text: 'Error al eliminar paquete:',
-                        icon: error,
-                        button: "OK",
-                    });
+                error: function () {
+                    swal("Error", "Error al eliminar paquete.", "error");
                 }
             });
         }
     });
-};
-
+}

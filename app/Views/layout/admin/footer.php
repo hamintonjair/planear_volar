@@ -14,7 +14,7 @@
         <script src="<?php echo base_url(); ?>assets/js/admin/function_configuracion.js?v=20261220d"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_acerca.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_destino.js"></script>
-        <script src="<?php echo base_url(); ?>assets/js/admin/function_paquetes.js"></script>
+        <script src="<?php echo base_url(); ?>assets/js/admin/function_paquetes.js?v=20261220e"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_guias.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_vacantes.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_testimonio.js"></script>

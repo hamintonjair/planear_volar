@@ -817,6 +817,16 @@ CREATE TABLE IF NOT EXISTS `configuracion_sms` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE IF NOT EXISTS `paquete_fotos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `paquete_id` int(11) NOT NULL,
+  `imagen` longtext NOT NULL,
+  `orden` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_paquete_fotos_paquete` (`paquete_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

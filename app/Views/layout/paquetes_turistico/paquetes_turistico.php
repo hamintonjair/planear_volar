@@ -90,9 +90,20 @@
                                 </div>
                                 <div class='col-md-6'>
                                     <div class='form-group'>
-                                        <label for='foto'>Foto(<font color="red">*</font>)</label>
-                                        <input type='file' name='foto' id='foto' class='form-control-file'>
-                                        <img id="imgPreview" src="" alt="Vista previa de la imagen" class="img-thumbnail mt-2" style="display: none;">
+                                        <label for='foto'>Foto principal (portada)(<font color="red">*</font>)</label>
+                                        <input type='file' name='foto' id='foto' class='form-control' accept='image/*'>
+                                        <img id="imgPreview" src="" alt="Vista previa de portada" class="img-thumbnail mt-2" style="display: none; max-height: 120px; object-fit: cover;">
+                                    </div>
+                                </div>
+                                <div class='col-md-12 mt-2'>
+                                    <div class='form-group'>
+                                        <label for='fotos' class="fw-semibold">
+                                            <i class="fas fa-images me-1 text-primary"></i>Galería de fotos adicionales (puedes seleccionar varias imágenes)
+                                        </label>
+                                        <input type='file' name='fotos[]' id='fotos' class='form-control' multiple accept='image/*'>
+                                        <small class="text-muted">Formatos JPG, PNG o WEBP (máx. 3 MB c/u). Estas fotos se mostrarán en el carrusel al abrir el paquete en la vista cliente.</small>
+                                        <div id="galeriaExistente" class="d-flex flex-wrap gap-2 mt-3"></div>
+                                        <div id="galeriaNuevasPreview" class="d-flex flex-wrap gap-2 mt-2"></div>
                                     </div>
                                 </div>
                             </div>

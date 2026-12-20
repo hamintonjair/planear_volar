@@ -111,6 +111,7 @@ $routes->post('paquetes/registrar', 'AdminPaquetes::registrar');
 $routes->get('paquetes/obtener/(:num)', 'AdminPaquetes::obtener/$1');
 $routes->post('paquetes/actualizar', 'AdminPaquetes::actualizar');
 $routes->post('paquetes/eliminar/(:num)', 'AdminPaquetes::eliminar/$1');
+$routes->post('paquetes/eliminarFoto/(:num)', 'AdminPaquetes::eliminarFoto/$1');
 $routes->get('reservas/paquete_descripcion/(:num)', 'AdminPaquetes::getPaqueteDescripcion/$1');
 
 
