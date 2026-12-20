@@ -62,21 +62,22 @@
                 </div>
                 <div class="col-lg-6 text-center text-lg-right">
                     <div class="d-inline-flex align-items-center">
-                        <a class="text-white px-3" href="<?php echo $con['facebook'] ?>">
-                            <i class="fab fa-facebook-f"></i>
+                        <?php
+                        $redesTop = [
+                            ['url' => trim((string) ($con['facebook'] ?? '')), 'icon' => 'fab fa-facebook-f', 'title' => 'Facebook'],
+                            ['url' => trim((string) ($con['twitter'] ?? '')), 'icon' => 'fab fa-twitter', 'title' => 'Twitter / X'],
+                            ['url' => trim((string) ($con['linkedin'] ?? '')), 'icon' => 'fab fa-linkedin-in', 'title' => 'LinkedIn'],
+                            ['url' => trim((string) ($con['instagram'] ?? '')), 'icon' => 'fab fa-instagram', 'title' => 'Instagram'],
+                            ['url' => trim((string) ($con['youtube'] ?? '')), 'icon' => 'fab fa-youtube', 'title' => 'YouTube'],
+                        ];
+                        foreach ($redesTop as $red) :
+                            if ($red['url'] === '') continue;
+                            $hrefRed = preg_match('#^https?://#i', $red['url']) ? $red['url'] : ('https://' . ltrim($red['url'], '/'));
+                        ?>
+                        <a class="text-white px-3" href="<?php echo esc($hrefRed); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo $red['title']; ?>">
+                            <i class="<?php echo $red['icon']; ?>"></i>
                         </a>
-                        <a class="text-white px-3" href="<?php echo $con['twitter'] ?>">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a class="text-white px-3" href="<?php echo $con['linkedin'] ?>">
-                            <i class="fab fa-linkedin-in"></i>
-                        </a>
-                        <a class="text-white px-3" href="<?php echo $con['instagram'] ?>">
-                            <i class="fab fa-instagram"></i>
-                        </a>
-                        <a class="text-white pl-3" href="<?php echo $con['youtube'] ?>">
-                            <i class="fab fa-youtube"></i>
-                        </a>
+                        <?php endforeach; ?>
                     </div>
                 </div>
                 <?php }; ?>

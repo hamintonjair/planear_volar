@@ -6,14 +6,28 @@
                 <a href="<?php echo base_url(); ?>" class="navbar-brand">
                     <img src="<?php echo \App\Models\ConfiguracionModel::obtenerLogoUrl(); ?>" alt="Brisa & Destino" style="max-height: 76px; border-radius: 12px; background:#fff; padding:6px 12px;">
                 </a>
+                <?php
+                $redesFoot = [
+                    ['url' => trim((string) ($con['twitter'] ?? '')), 'icon' => 'fab fa-twitter', 'title' => 'Twitter / X'],
+                    ['url' => trim((string) ($con['facebook'] ?? '')), 'icon' => 'fab fa-facebook-f', 'title' => 'Facebook'],
+                    ['url' => trim((string) ($con['linkedin'] ?? '')), 'icon' => 'fab fa-linkedin-in', 'title' => 'LinkedIn'],
+                    ['url' => trim((string) ($con['instagram'] ?? '')), 'icon' => 'fab fa-instagram', 'title' => 'Instagram'],
+                    ['url' => trim((string) ($con['youtube'] ?? '')), 'icon' => 'fab fa-youtube', 'title' => 'YouTube'],
+                ];
+                $redesActivas = array_filter($redesFoot, static fn($r) => $r['url'] !== '');
+                if (!empty($redesActivas)) :
+                ?>
                 <h6 class="text-white text-uppercase mt-4 mb-3" style="letter-spacing: 5px;">Síguenos</h6>
                 <div class="d-flex justify-content-start">
-                    <a class="btn btn-outline-primary btn-square mr-2" href="<?php echo $con['twitter'] ?>" target="_blank"><i class="fab fa-twitter"></i></a>
-                    <a class="btn btn-outline-primary btn-square mr-2" href="<?php echo $con['facebook'] ?>" target="_blank"><i class="fab fa-facebook-f"></i></a>
-                    <a class="btn btn-outline-primary btn-square mr-2" href="<?php echo $con['linkedin'] ?>" target="_blank"><i class="fab fa-linkedin-in"></i></a>
-                    <a class="btn btn-outline-primary btn-square mr-2" href="<?php echo $con['instagram'] ?>" target="_blank"><i class="fab fa-instagram"></i></a>
-                    <a class="btn btn-outline-primary btn-square" href="<?php echo $con['youtube'] ?>" target="_blank"><i class="fab fa-youtube"></i></a>
+                    <?php foreach ($redesActivas as $red) :
+                        $hrefRed = preg_match('#^https?://#i', $red['url']) ? $red['url'] : ('https://' . ltrim($red['url'], '/'));
+                    ?>
+                    <a class="btn btn-outline-light btn-square mr-2" href="<?php echo esc($hrefRed); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo $red['title']; ?>">
+                        <i class="<?php echo $red['icon']; ?>"></i>
+                    </a>
+                    <?php endforeach; ?>
                 </div>
+                <?php endif; ?>
 
             </div>
             <div class="col-lg-4 col-md-6 mb-5">

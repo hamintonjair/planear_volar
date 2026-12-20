@@ -57,11 +57,22 @@ class AdminConfiguracion extends BaseController
         $telefono = $this->request->getPost('telefono');
         $ciudad = $this->request->getPost('ciudad');
         $direccion = $this->request->getPost('direccion');
-        $facebook = $this->request->getPost('facebook');
-        $instagram = $this->request->getPost('instagram');
-        $twitter = $this->request->getPost('twitter');
-        $linkedin = $this->request->getPost('linkedin');
-        $youtube = $this->request->getPost('youtube');
+        $normalizarUrl = static function ($url): string {
+            $u = trim((string) $url);
+            if ($u === '') {
+                return '';
+            }
+            if (!preg_match('#^https?://#i', $u)) {
+                $u = 'https://' . ltrim($u, '/');
+            }
+            return $u;
+        };
+
+        $facebook = $normalizarUrl($this->request->getPost('facebook'));
+        $instagram = $normalizarUrl($this->request->getPost('instagram'));
+        $twitter = $normalizarUrl($this->request->getPost('twitter'));
+        $linkedin = $normalizarUrl($this->request->getPost('linkedin'));
+        $youtube = $normalizarUrl($this->request->getPost('youtube'));
 
         $data = [
             'nombre_empresa' => $nombre_empresa,
