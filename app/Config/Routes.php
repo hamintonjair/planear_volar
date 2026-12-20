@@ -30,6 +30,7 @@ $routes->post('reservar', 'Home::reservar');
 // ADMIN
 $routes->get('login', 'Login::login');
 $routes->post('validar', 'Login::validar');
+$routes->post('login/recuperar', 'Login::recuperar');
 $routes->get('logout', 'Login::logout');
 $routes->get('dashboard', 'AdminDashboard::panel');
 // USUARIO

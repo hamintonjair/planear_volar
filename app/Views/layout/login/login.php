@@ -336,12 +336,49 @@
                     </button>
                 </form>
 
-                <a href="<?php echo base_url(); ?>" class="pv-back-link">
-                    <i class="fas fa-arrow-left"></i> Volver al sitio web
-                </a>
+                <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-top:18px;gap:10px;">
+                    <a href="<?php echo base_url(); ?>" class="pv-back-link" style="margin-top:0;">
+                        <i class="fas fa-arrow-left"></i> Volver al sitio web
+                    </a>
+                    <a href="#" class="pv-back-link" style="margin-top:0;" data-bs-toggle="modal" data-bs-target="#modalRecuperar">
+                        <i class="fas fa-key"></i> ¿Olvidaste tu contraseña?
+                    </a>
+                </div>
             </div>
         </div>
     </main>
+
+    <!-- Modal Restaurar Contraseña -->
+    <div class="modal fade" id="modalRecuperar" tabindex="-1" aria-labelledby="modalRecuperarLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+                <div class="modal-header" style="background:linear-gradient(135deg,#0B4F6C 0%,#0E7490 100%);color:#fff;">
+                    <h5 class="modal-title fw-bold" id="modalRecuperarLabel">
+                        <i class="fas fa-key me-2"></i>Restaurar Contraseña
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-3">
+                        Ingresa el correo electrónico registrado en tu cuenta y te enviaremos una nueva contraseña temporal para volver a acceder.
+                    </p>
+                    <form id="frmRecuperar">
+                        <label class="pv-field-label" for="correoRecuperar">Correo electrónico</label>
+                        <div class="pv-input-wrap mb-3">
+                            <i class="fas fa-envelope pv-input-icon"></i>
+                            <input type="email" id="correoRecuperar" name="correo" placeholder="usuario@correo.com" required />
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary px-4" id="btnEnviarRecuperar" style="background:#0E7490;border-color:#0E7490;">
+                                <i class="fas fa-paper-plane me-1"></i> Enviar nueva contraseña
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <footer class="pv-login-footer">
         <div>Copyright &copy; <?php echo date('Y'); ?> Brisa &amp; Destino — Todos los derechos reservados.</div>
@@ -375,6 +412,39 @@
                 this.classList.add('active');
                 document.getElementById('correo').value = this.getAttribute('data-email');
                 document.getElementById('password').value = this.getAttribute('data-pass');
+            });
+        });
+
+        document.getElementById('frmRecuperar').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('btnEnviarRecuperar');
+            var origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Enviando...';
+
+            var fd = new FormData(this);
+            fetch('<?php echo base_url('login/recuperar'); ?>', {
+                method: 'POST',
+                body: fd
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                if (res.ok) {
+                    swal('¡Contraseña restaurada!', res.message, 'success');
+                    document.getElementById('frmRecuperar').reset();
+                    var modalEl = document.getElementById('modalRecuperar');
+                    var modal = bootstrap.Modal.getInstance(modalEl);
+                    if (modal) modal.hide();
+                } else {
+                    swal('No se pudo restaurar', res.message || 'Verifica el correo ingresado.', 'warning');
+                }
+            })
+            .catch(function() {
+                swal('Error', 'No se pudo conectar con el servidor.', 'error');
+            })
+            .finally(function() {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
             });
         });
     </script>
