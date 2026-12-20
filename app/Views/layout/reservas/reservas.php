@@ -115,6 +115,11 @@ foreach ($reservas as $r) {
                                     data-nombre="<?= esc($nombreCompleto) ?>"
                                     data-correo="<?= esc($reserva['correo'] ?? '') ?>"
                                     data-destino="<?= esc($paqueteNombre) ?>"
+                                    data-ciudad="<?= esc($reserva['nombre_ciudad'] ?? '') ?>"
+                                    data-estadia="<?= esc($reserva['tiempo_estadia'] ?? '') ?>"
+                                    data-personas="<?= esc($reserva['cant_personas'] ?? '') ?>"
+                                    data-costo="<?= isset($reserva['paquete_costo']) ? '$' . number_format((float) $reserva['paquete_costo'], 2, ',', '.') . ' COP' : '' ?>"
+                                    data-descripcion="<?= esc($reserva['paquete_descripcion'] ?? '') ?>"
                                     onchange="abrirModalEstadoReserva(this)">
                                     <option value="Contactar" <?= $reserva['estado'] == 'Contactar' ? 'selected' : '' ?>>Contactar</option>
                                     <option value="Cotizado" <?= $reserva['estado'] == 'Cotizado' ? 'selected' : '' ?>>Cotizado</option>
@@ -202,23 +207,52 @@ foreach ($reservas as $r) {
 (function() {
     let selectResActivo = null;
     let resConfirmado = false;
+    const ofertasActivas = <?= json_encode($ofertasActivas ?? [], JSON_UNESCAPED_UNICODE) ?>;
+
+    function textoOfertasActivas() {
+        if (!ofertasActivas || !ofertasActivas.length) return '';
+        let txt = '\n\nOferta promocional vigente:\n';
+        ofertasActivas.forEach(function(o) {
+            txt += `• ${o.nombre} (${o.descuento}${o.dirigido ? ' — ' + o.dirigido : ''}): ${o.descripcion}\n`;
+        });
+        return txt;
+    }
 
     const plantillasReserva = {
         'Contactar': {
             asunto: 'Solicitud de reserva en revisión — Brisa & Destino',
-            mensaje: (d) => `Hola ${d.nombre},\n\nHemos recibido tu solicitud de reserva para "${d.destino}". Un asesor de Brisa & Destino se pondrá en contacto contigo muy pronto para brindarte toda la información.`
+            mensaje: (d) => `Hola ${d.nombre},\n\nHemos recibido tu solicitud de reserva para "${d.destino}"${d.ciudad ? ' (' + d.ciudad + ')' : ''}. Un asesor de Brisa & Destino se pondrá en contacto contigo muy pronto para brindarte toda la información.`
         },
         'Cotizado': {
-            asunto: 'Cotización de tu paquete turístico — Brisa & Destino',
-            mensaje: (d) => `Hola ${d.nombre},\n\nTe compartimos la cotización personalizada para tu viaje "${d.destino}":\n\n- Fechas sugeridas: [Escribe aquí]\n- Valor total / plan de pagos: [Escribe aquí]\n- Incluye: [Escribe aquí]\n\nResponde a este correo o contáctanos por WhatsApp para separar tu cupo.`
+            asunto: 'Cotización oficial de tu paquete turístico — Brisa & Destino',
+            mensaje: (d) => {
+                let lineas = [
+                    `Hola ${d.nombre},`,
+                    '',
+                    `Te compartimos la cotización oficial del paquete turístico "${d.destino}" en Brisa & Destino:`,
+                    '',
+                    `• Paquete: ${d.destino}`,
+                    d.ciudad ? `• Destino / Ciudad: ${d.ciudad}` : null,
+                    d.estadia ? `• Tiempo de estadía: ${d.estadia}` : null,
+                    d.personas ? `• Capacidad: ${d.personas}` : null,
+                    d.costo ? `• Valor del paquete: ${d.costo}` : null,
+                ].filter(Boolean).join('\n');
+
+                if (d.descripcion) {
+                    lineas += `\n\nDetalles y lo que incluye el paquete:\n${d.descripcion}`;
+                }
+                lineas += textoOfertasActivas();
+                lineas += `\n\nResponde a este correo o contáctanos por WhatsApp para separar tu cupo y definir las fechas de viaje.`;
+                return lineas;
+            }
         },
         'Contactado': {
             asunto: 'Seguimiento a tu reserva — Brisa & Destino',
-            mensaje: (d) => `Hola ${d.nombre},\n\nGracias por conversar con nuestro equipo sobre tu viaje "${d.destino}". Quedamos atentos a tu confirmación para formalizar la reserva.`
+            mensaje: (d) => `Hola ${d.nombre},\n\nGracias por conversar con nuestro equipo sobre tu viaje "${d.destino}"${d.costo ? ' (Valor: ' + d.costo + ')' : ''}. Quedamos atentos a tu confirmación para formalizar la reserva.`
         },
         'Confirmado': {
             asunto: '¡Tu reserva ha sido Confirmada! — Brisa & Destino',
-            mensaje: (d) => `Hola ${d.nombre},\n\n¡Felicitaciones! Tu reserva para "${d.destino}" ha sido CONFIRMADA en Brisa & Destino.\n\nMuy pronto te enviaremos tu itinerario y recomendaciones de viaje. ¡Gracias por viajar con nosotros!`
+            mensaje: (d) => `Hola ${d.nombre},\n\n¡Felicitaciones! Tu reserva para "${d.destino}"${d.ciudad ? ' (' + d.ciudad + ')' : ''} ha sido CONFIRMADA en Brisa & Destino.\n${d.estadia ? '• Estadía: ' + d.estadia + '\n' : ''}${d.personas ? '• Pasajeros: ' + d.personas + '\n' : ''}${d.costo ? '• Valor: ' + d.costo + '\n' : ''}\nMuy pronto te enviaremos tu itinerario y recomendaciones de viaje. ¡Gracias por viajar con nosotros!`
         },
         'Cancelado': {
             asunto: 'Actualización de tu reserva — Brisa & Destino',
@@ -235,6 +269,11 @@ foreach ($reservas as $r) {
             nombre: selectEl.getAttribute('data-nombre') || 'Cliente',
             correo: selectEl.getAttribute('data-correo') || '',
             destino: selectEl.getAttribute('data-destino') || 'Paquete turístico',
+            ciudad: selectEl.getAttribute('data-ciudad') || '',
+            estadia: selectEl.getAttribute('data-estadia') || '',
+            personas: selectEl.getAttribute('data-personas') || '',
+            costo: selectEl.getAttribute('data-costo') || '',
+            descripcion: selectEl.getAttribute('data-descripcion') || '',
             estado: selectEl.value
         };
 
@@ -244,7 +283,7 @@ foreach ($reservas as $r) {
         document.getElementById('res_destino_nombre').value = d.destino;
         document.getElementById('res_nombre_lbl').textContent = d.nombre;
         document.getElementById('res_correo_lbl').textContent = d.correo || 'Sin correo';
-        document.getElementById('res_destino_lbl').textContent = d.destino;
+        document.getElementById('res_destino_lbl').textContent = d.destino + (d.costo ? ' — ' + d.costo : '');
         document.getElementById('res_badge_lbl').textContent = 'Nuevo estado: ' + d.estado;
         document.getElementById('res_asunto').value = tpl.asunto;
         document.getElementById('res_mensaje').value = tpl.mensaje(d);

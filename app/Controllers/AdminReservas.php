@@ -7,6 +7,7 @@ use App\Models\ReservaModel;
 use App\Models\DetallespermisosModel;
 use App\Models\DestinoModel;
 use App\Models\PaqueteModel;
+use App\Models\OfertaModel;
 
 class AdminReservas extends BaseController
 {
@@ -47,7 +48,9 @@ class AdminReservas extends BaseController
 
         if (in_array(11, $data['permissions']) || strtolower((string) $session->get('rol')) === 'administrador') {
             $reservas = $this->reservaModel->getReservasWithDestino();
+            $ofertaModel = new OfertaModel();
             $data['reservas'] = $reservas;
+            $data['ofertasActivas'] = $ofertaModel->where('estado', 'Aplicado')->findAll();
 
             echo view('layout/admin/head');
             echo view('layout/admin/nabvar');

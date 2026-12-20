@@ -17,8 +17,10 @@ class ReservaModel extends Model
 
     public function getReservasWithDestino()
     {
-        return $this->select('reservas.*, paquetes.nombre_paquete as nombre_paquete')
-                    ->join('paquetes', 'reservas.destino = paquetes.id')
+        return $this->select('reservas.*, paquetes.nombre_paquete as nombre_paquete, paquetes.tiempo_estadia, paquetes.cant_personas, paquetes.costo as paquete_costo, paquetes.descripcion as paquete_descripcion, destino.nombre as nombre_ciudad')
+                    ->join('paquetes', 'reservas.destino = paquetes.id', 'left')
+                    ->join('destino', 'paquetes.ciudad_id = destino.id', 'left')
+                    ->orderBy('reservas.id', 'DESC')
                     ->findAll();
     }
     protected bool $allowEmptyInserts = false;
