@@ -9,9 +9,9 @@
         <script src="<?php echo base_url(); ?>assets/admin/js/jquery.dataTables.min.js"></script>
         <!-- <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script> -->
         <script src="<?php echo base_url(); ?>assets/js/sweetalert.min.js"></script>
-        <script src="<?php echo base_url(); ?>assets/js/admin/function_usuario.js"></script>
+        <script src="<?php echo base_url(); ?>assets/js/admin/function_usuario.js?v=20261220d"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_admin.js"></script>
-        <script src="<?php echo base_url(); ?>assets/js/admin/function_configuracion.js"></script>
+        <script src="<?php echo base_url(); ?>assets/js/admin/function_configuracion.js?v=20261220d"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_acerca.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_destino.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_paquetes.js"></script>

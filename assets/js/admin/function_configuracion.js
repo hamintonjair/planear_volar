@@ -47,6 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         previewLogo.src = response.logo_url;
                     }
                     if (inputLogo) inputLogo.value = "";
+                    cargarConfiguracion();
                     swal({
                         title: "Configuración",
                         text: response.message,
