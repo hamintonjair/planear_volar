@@ -185,6 +185,7 @@ class AdminTrabajos extends BaseController
     //   mas informacion de la aplicacion a la vacante
     public function ver_mas($id)
     {
+        $this->aplicacionModel->asegurarColumnasCurriculum();
         // Obtener los datos de la aplicación por ID
         $aplicacion = $this->aplicacionModel->find($id);
 
@@ -259,5 +260,53 @@ class AdminTrabajos extends BaseController
         } else {
             return $this->response->setJSON(['success' => false]);
         }
+    }
+
+    public function verCurriculum($id)
+    {
+        if (!session()->get('activo')) {
+            return redirect()->to(base_url('login'));
+        }
+
+        $aplicacionModel = new AplicacionModel();
+        $aplicacionModel->asegurarColumnasCurriculum();
+        $app = $aplicacionModel->find((int) $id);
+        if (!$app) {
+            return $this->response->setStatusCode(404)->setBody('Currículum no encontrado.');
+        }
+
+        $fileName = trim((string) ($app['curriculum'] ?? 'curriculum.pdf'));
+        $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $fileName);
+        $disposition = $this->request->getGet('download') === '1' ? 'attachment' : 'inline';
+
+        if (!empty($app['curriculum_data'])) {
+            $bin = base64_decode((string) $app['curriculum_data'], true);
+            if ($bin !== false) {
+                $mime = trim((string) ($app['curriculum_mime'] ?? ''));
+                if ($mime === '') {
+                    $ext = strtolower(pathinfo($safeName, PATHINFO_EXTENSION));
+                    $mime = $ext === 'pdf' ? 'application/pdf' : 'application/octet-stream';
+                }
+                return $this->response
+                    ->setHeader('Content-Type', $mime)
+                    ->setHeader('Content-Disposition', $disposition . '; filename="' . $safeName . '"')
+                    ->setHeader('Content-Length', (string) strlen($bin))
+                    ->setBody($bin);
+            }
+        }
+
+        $diskPath = FCPATH . 'uploads/' . ltrim($fileName, '/');
+        if ($fileName !== '' && file_exists($diskPath)) {
+            $bin = file_get_contents($diskPath);
+            $ext = strtolower(pathinfo($diskPath, PATHINFO_EXTENSION));
+            $mime = $ext === 'pdf' ? 'application/pdf' : 'application/octet-stream';
+            return $this->response
+                ->setHeader('Content-Type', $mime)
+                ->setHeader('Content-Disposition', $disposition . '; filename="' . $safeName . '"')
+                ->setHeader('Content-Length', (string) strlen((string) $bin))
+                ->setBody((string) $bin);
+        }
+
+        return $this->response->setStatusCode(404)->setBody('El archivo del currículum no está disponible.');
     }
 }

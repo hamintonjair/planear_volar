@@ -28,8 +28,27 @@ class AplicacionModel extends Model
         'otros_estudios',
         'idiomas',
         'curriculum',
+        'curriculum_data',
+        'curriculum_mime',
         'estado'
     ];
+
+    public function asegurarColumnasCurriculum(): void
+    {
+        try {
+            $db = \Config\Database::connect();
+            $c1 = $db->query("SHOW COLUMNS FROM `aplicaciones` LIKE 'curriculum_data'")->getResultArray();
+            if (empty($c1)) {
+                $db->query("ALTER TABLE `aplicaciones` ADD COLUMN `curriculum_data` LONGTEXT NULL AFTER `curriculum`");
+            }
+            $c2 = $db->query("SHOW COLUMNS FROM `aplicaciones` LIKE 'curriculum_mime'")->getResultArray();
+            if (empty($c2)) {
+                $db->query("ALTER TABLE `aplicaciones` ADD COLUMN `curriculum_mime` VARCHAR(120) NULL AFTER `curriculum_data`");
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Error asegurando columnas de curriculum en aplicaciones: ' . $e->getMessage());
+        }
+    }
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;

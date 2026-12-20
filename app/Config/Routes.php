@@ -139,6 +139,7 @@ $routes->post('vacantes/delete/(:num)', 'AdminTrabajos::delete/$1');
 $routes->post('aplicaciones/cambiarEstado', 'AdminTrabajos::cambiarEstado');
 $routes->get('vacantes/aplicados', 'AdminTrabajos::aplicado');
 $routes->get('vacantes/ver_mas/(:num)', 'AdminTrabajos::ver_mas/$1');
+$routes->get('vacantes/curriculum/(:num)', 'AdminTrabajos::verCurriculum/$1');
 
 // VUELOS
 $routes->get('vuelo', 'AdminVuelos::flights');

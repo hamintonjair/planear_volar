@@ -56,6 +56,8 @@ CREATE TABLE `aplicaciones` (
   `direccion` varchar(255) NOT NULL,
   `correo` varchar(255) NOT NULL,
   `curriculum` varchar(255) NOT NULL,
+  `curriculum_data` longtext DEFAULT NULL,
+  `curriculum_mime` varchar(120) DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
   `estudio` varchar(255) NOT NULL,
   `profesion` varchar(255) NOT NULL,

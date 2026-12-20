@@ -78,6 +78,7 @@ class Trabajos extends BaseController
 
         // Guardar los datos de la solicitud
         $aplicacionModel = new \App\Models\AplicacionModel();
+        $aplicacionModel->asegurarColumnasCurriculum();
         $aplicacionData = [
             'vacante_id' => $request->getPost('vacante_id'),
             'nombre' => trim((string) $request->getPost('nombre')),
@@ -95,21 +96,19 @@ class Trabajos extends BaseController
             'idiomas' => implode(', ', $idiomasLimpios),
         ];
 
-        // Guardar el archivo del curriculum
+        // Guardar el currículum de forma persistente en la base de datos (Base64)
         $curriculum = $this->request->getFile('curriculum');
-        $uploadedPath = null;
         if ($curriculum && $curriculum->isValid() && !$curriculum->hasMoved()) {
-            $newName = $curriculum->getRandomName();
-            if ($curriculum->move(FCPATH . 'uploads', $newName)) {
-                $aplicacionData['curriculum'] = $newName;
-                $uploadedPath = FCPATH . 'uploads/' . $newName;
-            } else {
+            $bin = file_get_contents($curriculum->getTempName());
+            if ($bin === false) {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'Error al subir el archivo del currículum.',
-                    'error' => $curriculum->getErrorString()
+                    'message' => 'No se pudo leer el archivo del currículum.',
                 ]);
             }
+            $aplicacionData['curriculum'] = $curriculum->getClientName() ?: $curriculum->getRandomName();
+            $aplicacionData['curriculum_mime'] = $curriculum->getMimeType() ?: 'application/pdf';
+            $aplicacionData['curriculum_data'] = base64_encode($bin);
         } else {
             return $this->response->setJSON([
                 'success' => false,
@@ -117,26 +116,20 @@ class Trabajos extends BaseController
             ]);
         }
 
-        // Insertar la aplicación en la base de datos; si falla, eliminar archivo subido
+        // Insertar la aplicación en la base de datos
         try {
             $inserted = $aplicacionModel->insert($aplicacionData);
             if (!$inserted) {
-                if ($uploadedPath && file_exists($uploadedPath)) {
-                    @unlink($uploadedPath);
-                }
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'No se pudo registrar tu postulación. El archivo cargado fue eliminado.',
+                    'message' => 'No se pudo registrar tu postulación.',
                 ]);
             }
         } catch (\Throwable $e) {
-            if ($uploadedPath && file_exists($uploadedPath)) {
-                @unlink($uploadedPath);
-            }
             log_message('error', 'Error insertando aplicacion vacante: ' . $e->getMessage());
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Ocurrió un error al guardar tu postulación. El archivo cargado fue eliminado.',
+                'message' => 'Ocurrió un error al guardar tu postulación.',
             ]);
         }
 

@@ -1,8 +1,14 @@
 <?php
+$appId = (int) ($aplicacion['id'] ?? 0);
 $cvFile = trim((string) ($aplicacion['curriculum'] ?? ''));
-$cvUrl = $cvFile !== '' ? base_url('uploads/' . ltrim($cvFile, '/')) : '';
+$cvEnBd = !empty($aplicacion['curriculum_data']);
+$cvEnDisco = ($cvFile !== '' && defined('FCPATH') && file_exists(FCPATH . 'uploads/' . ltrim($cvFile, '/')));
+$cvExiste = ($cvEnBd || $cvEnDisco);
+$cvUrl = ($appId > 0 && $cvExiste) ? base_url('vacantes/curriculum/' . $appId) : '';
+$cvDownloadUrl = ($appId > 0 && $cvExiste) ? base_url('vacantes/curriculum/' . $appId . '?download=1') : '';
 $cvExt = strtolower(pathinfo($cvFile, PATHINFO_EXTENSION));
-$cvExiste = ($cvFile !== '' && defined('FCPATH') && file_exists(FCPATH . 'uploads/' . ltrim($cvFile, '/')));
+$cvMime = strtolower((string) ($aplicacion['curriculum_mime'] ?? ''));
+$esPdf = ($cvExt === 'pdf' || strpos($cvMime, 'pdf') !== false);
 
 $formatearDescripcion = static function (?string $raw): string {
     $texto = str_replace(["\r\n", "\r"], "\n", (string) $raw);
@@ -94,33 +100,33 @@ $formatearDescripcion = static function (?string $raw): string {
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header pv-card-header text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <span><i class="fas fa-file-pdf me-2"></i>Hoja de Vida / Currículum</span>
-                    <?php if ($cvUrl !== ''): ?>
+                    <?php if ($cvExiste): ?>
                         <div class="d-flex flex-wrap gap-2">
                             <a href="<?= esc($cvUrl); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light">
                                 <i class="fas fa-external-link-alt me-1"></i> Abrir en pestaña nueva
                             </a>
-                            <a href="<?= esc($cvUrl); ?>" download class="btn btn-sm btn-success">
+                            <a href="<?= esc($cvDownloadUrl); ?>" class="btn btn-sm btn-success">
                                 <i class="fas fa-download me-1"></i> Descargar
                             </a>
                         </div>
                     <?php endif; ?>
                 </div>
                 <div class="card-body">
-                    <?php if ($cvUrl === ''): ?>
+                    <?php if ($cvFile === ''): ?>
                         <div class="alert alert-warning mb-0">No se adjuntó ningún currículum en esta postulación.</div>
                     <?php elseif (!$cvExiste): ?>
                         <div class="alert alert-warning mb-0">
                             <i class="fas fa-exclamation-triangle me-1"></i>
-                            El archivo del currículum (<code><?= esc($cvFile); ?></code>) no se encuentra disponible en el disco temporal del servidor.
+                            Este currículum anterior (<code><?= esc($cvFile); ?></code>) fue subido antes de activar el almacenamiento en base de datos. Las nuevas postulaciones se guardan permanentemente en la base de datos.
                         </div>
-                    <?php elseif ($cvExt === 'pdf'): ?>
+                    <?php elseif ($esPdf): ?>
                         <div class="border rounded overflow-hidden bg-light">
                             <iframe src="<?= esc($cvUrl); ?>#toolbar=1&navpanes=0" width="100%" height="620" style="border:0;display:block;" title="Vista previa del Currículum"></iframe>
                         </div>
                     <?php else: ?>
                         <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0">
                             <span><i class="fas fa-file-word me-2"></i>Archivo Word adjunto (<code><?= esc($cvFile); ?></code>). Puedes descargarlo para verlo en tu equipo.</span>
-                            <a href="<?= esc($cvUrl); ?>" download class="btn btn-primary btn-sm">
+                            <a href="<?= esc($cvDownloadUrl); ?>" class="btn btn-primary btn-sm">
                                 <i class="fas fa-download me-1"></i> Descargar archivo
                             </a>
                         </div>
