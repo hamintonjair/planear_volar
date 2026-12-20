@@ -53,7 +53,27 @@
     </div>
 </div>
 <!-- Footer End -->
-<a href="https://wa.me/57<?php echo $con['telefono'] ?>" class="whatsapp-float" target="_blank">
+<?php
+$waEmpresa = !empty($con['nombre_empresa']) ? trim((string) $con['nombre_empresa']) : 'Brisa & Destino';
+$waTel = preg_replace('/\D+/', '', (string) ($con['telefono'] ?? ''));
+if ($waTel !== '' && strpos($waTel, '57') !== 0) {
+    $waTel = '57' . $waTel;
+}
+$uriWa = trim(uri_string(), '/');
+if (strpos($uriWa, 'vuelos') === 0) {
+    $waTexto = "Hola {$waEmpresa}, estoy visitando la sección de Vuelos y me gustaría recibir información y cotización.";
+} elseif (strpos($uriWa, 'paquetes') === 0) {
+    $waTexto = "Hola {$waEmpresa}, estoy interesado(a) en sus Paquetes Turísticos y me gustaría recibir más información.";
+} elseif (strpos($uriWa, 'destino') === 0) {
+    $waTexto = "Hola {$waEmpresa}, estoy explorando sus Destinos y quisiera asesoría para planear mi viaje.";
+} elseif (strpos($uriWa, 'trabaja_con_nosotros') === 0) {
+    $waTexto = "Hola {$waEmpresa}, tengo una consulta sobre las vacantes publicadas en Trabaja con Nosotros.";
+} else {
+    $waTexto = "Hola {$waEmpresa}, me gustaría recibir información y asesoría sobre sus viajes, vuelos y paquetes turísticos.";
+}
+$waHref = 'https://wa.me/' . $waTel . '?text=' . rawurlencode($waTexto);
+?>
+<a href="<?php echo $waHref; ?>" class="whatsapp-float" target="_blank" rel="noopener noreferrer" title="Escríbenos por WhatsApp">
     <i class="fab fa-whatsapp"></i>
 </a>
 <!-- Fin seccion whatsapp -->
