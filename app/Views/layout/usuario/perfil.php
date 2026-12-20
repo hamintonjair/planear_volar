@@ -1,6 +1,6 @@
 <div id="layoutSidenav_content">
     <main>
-        <div class="container-fluid px-4" style="background-color: #25142d; height: auto;">
+        <div class="container-fluid px-4" style="background-color: #0B4F6C; height: auto;">
             <div class="content-container py-3">
                 <h1 style="color: white;">Mi perfil</h1>
                 <h6 style="color: white;">Administrar información del perfil</h6>

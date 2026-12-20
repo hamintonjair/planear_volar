@@ -1,82 +1,383 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="Jojama" />
-    <meta name="author" content="Jojama" />
+    <meta name="description" content="Planear & Volar — Panel Administrativo" />
+    <meta name="author" content="Developer Jojama" />
     <link href="<?php echo base_url(); ?>assets/img/favicon.ico" rel="icon">
 
-    <title>Login - Planear Volar</title>
+    <title>Iniciar Sesión — Planear &amp; Volar</title>
     <link href="<?php echo base_url(); ?>assets/admin/css/styles.css" rel="stylesheet" />
     <script src="<?php echo base_url(); ?>assets/admin/js/all.min.js" crossorigin="anonymous"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body.pv-login-body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #06283D 0%, #0B4F6C 48%, #0E7490 100%);
+            color: #0f172a;
+        }
+        .pv-login-main {
+            flex: 1 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+        .pv-login-card {
+            width: 100%;
+            max-width: 920px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(4, 24, 38, 0.42);
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+        }
+        .pv-brand-col {
+            background: linear-gradient(155deg, #083344 0%, #0B4F6C 55%, #0891B2 100%);
+            color: #ffffff;
+            padding: 44px 38px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .pv-brand-col::after {
+            content: '';
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
+            bottom: -90px;
+            right: -70px;
+            pointer-events: none;
+        }
+        .pv-logo-wrap {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 14px;
+            padding: 12px 18px;
+            display: inline-block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+            margin-bottom: 24px;
+        }
+        .pv-logo-wrap img {
+            max-height: 62px;
+            max-width: 210px;
+            object-fit: contain;
+            display: block;
+        }
+        .pv-brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(125, 211, 252, 0.32);
+            color: #e0f2fe;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            margin-bottom: 16px;
+        }
+        .pv-brand-title {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 0 0 12px;
+        }
+        .pv-brand-desc {
+            font-size: 14.5px;
+            line-height: 1.6;
+            color: rgba(224, 242, 254, 0.88);
+            margin: 0 0 24px;
+        }
+        .pv-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 10px;
+        }
+        .pv-features li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            color: #e0f2fe;
+        }
+        .pv-features i {
+            color: #38bdf8;
+            width: 18px;
+            text-align: center;
+        }
+        .pv-form-col {
+            padding: 44px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .pv-form-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #083344;
+            margin: 0 0 6px;
+        }
+        .pv-form-sub {
+            font-size: 14px;
+            color: #64748b;
+            margin: 0 0 22px;
+        }
+        .pv-demo-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+        }
+        .pv-demo-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #0B4F6C;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .pv-role-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .pv-role-btn {
+            flex: 1;
+            border: 1px solid #7dd3fc;
+            background: #ffffff;
+            color: #0B4F6C;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .pv-role-btn.active,
+        .pv-role-btn:hover {
+            background: #0E7490;
+            border-color: #0E7490;
+            color: #ffffff;
+        }
+        .pv-field-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .pv-input-wrap {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        .pv-input-wrap input {
+            width: 100%;
+            height: 46px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 0 42px 0 40px;
+            font-size: 14.5px;
+            color: #0f172a;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .pv-input-wrap input:focus {
+            outline: none;
+            border-color: #0E7490;
+            box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.15);
+        }
+        .pv-input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 14px;
+        }
+        .pv-eye-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            padding: 6px;
+        }
+        .pv-eye-btn:hover { color: #0B4F6C; }
+        .pv-submit-btn {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0B4F6C 0%, #0E7490 100%);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            margin-top: 6px;
+        }
+        .pv-submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(11, 79, 108, 0.32);
+        }
+        .pv-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #0E7490;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .pv-back-link:hover { text-decoration: underline; color: #083344; }
+        .pv-login-footer {
+            flex-shrink: 0;
+            background: rgba(6, 40, 61, 0.85);
+            border-top: 1px solid rgba(125, 211, 252, 0.16);
+            padding: 14px 24px;
+            color: rgba(224, 242, 254, 0.85);
+            font-size: 12.5px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .pv-login-footer a {
+            color: #7dd3fc;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .pv-login-footer a:hover { text-decoration: underline; }
+        @media (max-width: 780px) {
+            .pv-login-card { grid-template-columns: 1fr; }
+            .pv-brand-col { padding: 30px 24px; }
+            .pv-form-col { padding: 30px 24px; }
+        }
+    </style>
 </head>
-<style>
-    .bg-primary {
-    background-color: rgb(112, 58, 128) !important;
-}
 
-</style>
-<body class="bg-primary" >
-    <div id="layoutAuthentication">
-        <div id="layoutAuthentication_content">
-            <main>
-                <div class="container" >
-                    <div class="row justify-content-center">
-                        <div class="col-lg-5">
-                            <div class="card shadow-lg border-0 rounded-lg mt-5">
-                                <div class="card-header">
-                                <img src="<?php echo base_url(); ?>assets/img/logo.png" alt="Logo" width="100%" > <!-- Añade tu logo aquí -->
+<body class="pv-login-body">
+    <main class="pv-login-main">
+        <div class="pv-login-card">
+            <div class="pv-brand-col">
+                <div>
+                    <div class="pv-logo-wrap">
+                        <img src="<?php echo base_url(); ?>assets/img/logo.png" alt="Planear & Volar">
+                    </div>
+                    <div class="pv-brand-badge">
+                        <i class="fas fa-plane-departure"></i> Plataforma de Agencia de Viajes
+                    </div>
+                    <h1 class="pv-brand-title">Planear &amp; Volar</h1>
+                    <p class="pv-brand-desc">
+                        Gestiona paquetes turísticos, destinos, solicitudes de vuelos, reservas con facturación PDF y notificaciones por correo y SMS desde un solo lugar.
+                    </p>
+                </div>
+                <ul class="pv-features">
+                    <li><i class="fas fa-check-circle"></i> Control de reservas, abonos y facturas PDF</li>
+                    <li><i class="fas fa-check-circle"></i> Gestión de vuelos, guías, ofertas y vacantes</li>
+                    <li><i class="fas fa-check-circle"></i> Correo (Brevo / Resend / SMTP) y SMS Twilio</li>
+                </ul>
+            </div>
 
-                                    <h3 class="text-center font-weight-light my-4">Login</h3>
-                                </div>
-                                <div class="card-body">
-                                    <form id="loginForm">
-                                        <div class="form-floating mb-3">
-                                            <input class="form-control"name="correo" id="correo" type="email" placeholder="name@example.com" />
-                                            <label for="inputEmail">Correo</label>
-                                        </div>
-                                        <div class="form-floating mb-3">
-                                            <input class="form-control" name="password" id="password" type="password" placeholder="Contraseña" />
-                                            <label for="inputPassword">Contraseña</label>
-                                        </div>
+            <div class="pv-form-col">
+                <h2 class="pv-form-title">Bienvenido de nuevo</h2>
+                <p class="pv-form-sub">Ingresa tus credenciales para acceder al panel administrativo.</p>
 
-                                        <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
-                                            <button class="btn btn-primary" type="submit" >Login</button>
-                                        </div>
-                                    </form>
-                                </div>
-
-                            </div>
-                        </div>
+                <div class="pv-demo-box">
+                    <span class="pv-demo-label"><i class="fas fa-bolt me-1"></i> Acceso rápido Demo</span>
+                    <div class="pv-role-btns">
+                        <button type="button" class="pv-role-btn active" data-email="admin@gmail.com" data-pass="1234">
+                            <i class="fas fa-user-shield me-1"></i> Administrador
+                        </button>
+                        <button type="button" class="pv-role-btn" data-email="operador@gmail.com" data-pass="1234">
+                            <i class="fas fa-user-tie me-1"></i> Operador
+                        </button>
                     </div>
                 </div>
-            </main>
-        </div>
-        <div id="layoutAuthentication_footer">
-            <footer class="py-4 bg-light mt-auto">
-                <div class="container-fluid px-4">
-                    <div class="d-flex align-items-center justify-content-between small">
-                        <div class="text-muted">Copyright &copy; Todos los derechos reservados por Planearvolar 2024</div>
-                        <div>
-                            <a href="#" target="_blank" class="text-muted">Yarlinson C. & Yubeimar P.</a>
-                        </div>
+
+                <form id="loginForm">
+                    <label class="pv-field-label" for="correo">Correo electrónico</label>
+                    <div class="pv-input-wrap">
+                        <i class="fas fa-envelope pv-input-icon"></i>
+                        <input name="correo" id="correo" type="email" value="admin@gmail.com" placeholder="admin@gmail.com" required />
                     </div>
 
-                </div>
-            </footer>
+                    <label class="pv-field-label" for="password">Contraseña</label>
+                    <div class="pv-input-wrap">
+                        <i class="fas fa-lock pv-input-icon"></i>
+                        <input name="password" id="password" type="password" value="1234" placeholder="Ingresa tu contraseña" required />
+                        <button type="button" class="pv-eye-btn" id="togglePassword" title="Mostrar/ocultar contraseña">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <button class="pv-submit-btn" type="submit">
+                        <i class="fas fa-sign-in-alt me-1"></i> Iniciar Sesión
+                    </button>
+                </form>
+
+                <a href="<?php echo base_url(); ?>" class="pv-back-link">
+                    <i class="fas fa-arrow-left"></i> Volver al sitio web
+                </a>
+            </div>
         </div>
-    </div>
+    </main>
+
+    <footer class="pv-login-footer">
+        <div>Copyright &copy; <?php echo date('Y'); ?> Planear &amp; Volar — Todos los derechos reservados.</div>
+        <div>Desarrollado por <a href="https://dev-jojama.onrender.com/" target="_blank">Developer Jojama — Visite mi página web</a></div>
+    </footer>
+
     <script src="<?php echo base_url(); ?>assets/js/jquery-3.6.0.min.js"></script>
-
     <script src="<?php echo base_url(); ?>assets/js/sweetalert.min.js"></script>
     <script src="<?php echo base_url(); ?>assets/admin/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <script src="<?php echo base_url(); ?>assets/admin/js/scripts.js"></script>
     <script src="<?php echo base_url(); ?>assets/js/admin/function_admin.js"></script>
     <script src="<?php echo base_url(); ?>assets/js/admin/function_login.js"></script>
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            var input = document.getElementById('password');
+            var icon = this.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
 
+        document.querySelectorAll('.pv-role-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.pv-role-btn').forEach(function(b) { b.classList.remove('active'); });
+                this.classList.add('active');
+                document.getElementById('correo').value = this.getAttribute('data-email');
+                document.getElementById('password').value = this.getAttribute('data-pass');
+            });
+        });
+    </script>
 </body>
 
 </html>

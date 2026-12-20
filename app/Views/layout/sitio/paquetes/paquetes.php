@@ -271,7 +271,7 @@
        }
 
        .modal-header.bg-purple {
-           background-color: rebeccapurple;
+           background-color: #0E7490;
            /* Color morado */
        }
 

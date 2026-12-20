@@ -73,6 +73,17 @@ $routes->get('configuracion', 'AdminConfiguracion::config');
 $routes->get('configuracion/obtener', 'AdminConfiguracion::obtener');
 $routes->post('configuracion/actualizar', 'AdminConfiguracion::actualizar');
 
+// NOTIFICACIONES (CORREO Y SMS TWILIO)
+$routes->get('notificaciones', 'AdminNotificaciones::index');
+$routes->get('notificaciones/correos', 'AdminNotificaciones::listarCorreos');
+$routes->post('notificaciones/correos/guardar', 'AdminNotificaciones::guardarCorreo');
+$routes->post('notificaciones/correos/predeterminada/(:num)', 'AdminNotificaciones::marcarPredeterminada/$1');
+$routes->post('notificaciones/correos/eliminar/(:num)', 'AdminNotificaciones::eliminarCorreo/$1');
+$routes->post('notificaciones/correos/probar', 'AdminNotificaciones::probarCorreo');
+$routes->get('notificaciones/sms', 'AdminNotificaciones::obtenerSms');
+$routes->post('notificaciones/sms/guardar', 'AdminNotificaciones::guardarSms');
+$routes->post('notificaciones/sms/probar', 'AdminNotificaciones::probarSms');
+
 // DESTINO
 $routes->get('destinos', 'AdminDestinos::destinations');
 $routes->get('destinos/listar', 'AdminDestinos::listar');

@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 
 use App\Models\ConfiguracionModel;
 use App\Models\VacanteModel;
-use Twilio\Rest\Client;
+use App\Libraries\NotificacionService;
 
 class Trabajos extends BaseController
 {
@@ -98,37 +98,33 @@ class Trabajos extends BaseController
         // Insertar la aplicación en la base de datos
         $aplicacionModel->insert($aplicacionData);
 
+        $telefonoDestino = $request->getPost('codigo_pais') . $request->getPost('telefono');
+        $this->sendSmsNotification($telefonoDestino, 'Aplicado');
+
+        $correoAspirante = (string) $request->getPost('correo');
+        $nombreAspirante = trim((string) $request->getPost('nombre') . ' ' . (string) $request->getPost('apellidos'));
+        if ($correoAspirante !== '') {
+            $notif = new NotificacionService();
+            $notif->enviarCorreo(
+                $correoAspirante,
+                'Postulación recibida — Planear & Volar',
+                '<p>Hola <strong>' . htmlspecialchars($nombreAspirante, ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
+                '<p>Hemos recibido correctamente tu postulación en <strong>Planear &amp; Volar</strong>.</p>' .
+                '<p><strong>Estado actual:</strong> Aplicado</p>' .
+                '<p>Te notificaremos por correo y/o SMS cualquier actualización en tu proceso de selección.</p>'
+            );
+        }
+
         return $this->response->setJSON([
-            $this->sendSmsNotification($request->getPost('codigo_pais') . $request->getPost('telefono'), 'Aplicado'),
             'success' => true,
-            'message' => 'Solicitud enviada correctamente, por mensaje te llegara la notificacion de tu aplicacion.',
+            'message' => 'Solicitud enviada correctamente. Te notificaremos por correo y/o SMS sobre el estado de tu aplicación.',
         ]);
     }
-    // enviar notificacion al telefono
+    // enviar notificacion al telefono (configurado desde Administración > Correo y SMS)
     private function sendSmsNotification($to, $estado)
     {
-
-        $sid = "AC3e55e342d023cce0fc5bce80b06d4121";
-        $token = "f349d9d81d6859ca8b39c2980eca768f";
-        $from = "+12622289140";
-        $twilio = new Client($sid, $token);
-
-        $messageBody = "Etimado/a a tu correo o por mensaje de texto será enviado el proceso sobre tu postulacion en 
-        PLANEAR VOLAR, debes estar pendiente al cambio del estado que tendrá, tu postulación altual a la vacante es $estado";
-
-        try {
-            $message = $twilio->messages->create(
-                $to,
-                [
-                    'from' => $from,
-                    'body' => $messageBody
-                ]
-            );
-
-            log_message('info', 'Mensaje enviado: ' . $message->sid);
-        } catch (\Exception $e) {
-            // Manejar el error si ocurre
-            log_message('error', 'Error al enviar el mensaje: ' . $e->getMessage());
-        }
+        $notif = new NotificacionService();
+        $messageBody = "Estimado/a, hemos recibido tu postulación en PLANEAR & VOLAR. Estado actual: $estado. Te informaremos de cualquier novedad.";
+        $notif->enviarSms((string) $to, $messageBody);
     }
 }

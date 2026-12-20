@@ -8,7 +8,7 @@ use App\Models\VuelosModel;
 use App\Models\DetallespermisosModel;
 use App\Models\VuelosReservadosModel;
 
-use Twilio\Rest\Client;
+use App\Libraries\NotificacionService;
 
 class AdminVuelos extends BaseController
 {
@@ -207,9 +207,22 @@ class AdminVuelos extends BaseController
             $result = $this->v_reservas->insert($data);
             // Verificar si la consulta se ejecutó correctamente
             if ($result) {
-                // Si la inserción fue exitosa
+                $this->sendSmsNotification((string) $telefono);
+                if (!empty($correo)) {
+                    $notif = new NotificacionService();
+                    $notif->enviarCorreo(
+                        (string) $correo,
+                        'Solicitud de vuelo recibida — Planear & Volar',
+                        '<p>Hola <strong>' . htmlspecialchars(trim($nombre . ' ' . $apellido), ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
+                        '<p>Hemos recibido tu solicitud de vuelo con los siguientes datos:</p>' .
+                        '<ul><li><strong>Origen:</strong> ' . htmlspecialchars((string) $desde, ENT_QUOTES, 'UTF-8') . '</li>' .
+                        '<li><strong>Destino:</strong> ' . htmlspecialchars((string) $hacia, ENT_QUOTES, 'UTF-8') . '</li>' .
+                        '<li><strong>Fecha de ida:</strong> ' . htmlspecialchars((string) $fechaIda, ENT_QUOTES, 'UTF-8') . '</li>' .
+                        '<li><strong>Pasajeros:</strong> ' . htmlspecialchars((string) $cantidad_pasajeros, ENT_QUOTES, 'UTF-8') . '</li></ul>' .
+                        '<p>Un asesor de <strong>Planear &amp; Volar</strong> se comunicará contigo muy pronto.</p>'
+                    );
+                }
                 return $this->response->setJSON([
-                    $this->sendSmsNotification('+57' . $telefono),
                     'success' => true
                 ]);
             } else {
@@ -221,32 +234,11 @@ class AdminVuelos extends BaseController
             return $this->response->setJSON(['success' => false, 'error' => 'Acceso no autorizado']);
         }
     }
-    // enviar notificacion al telefono
+    // enviar notificacion al telefono (configurado desde Administración > Correo y SMS)
     private function sendSmsNotification($to)
     {
-
-        $sid = "AC3e55e342d023cce0fc5bce80b06d4121";
-        $token = "f349d9d81d6859ca8b39c2980eca768f";
-        $from = "+12622289140";
-        $twilio = new Client($sid, $token);
-
-        $messageBody = "Estimado/a,
-         Un ejecutivo se contactará contigo para brindarte la información sobre tu viaje. 
-         Recuerda que PLANEAR VOLAR es tu aliado #1. Debes estar pendiente a la llamada que se realizará.";
-
-        try {
-            $message = $twilio->messages->create(
-                $to,
-                [
-                    'from' => $from,
-                    'body' => $messageBody
-                ]
-            );
-
-            log_message('info', 'Mensaje enviado: ' . $message->sid);
-        } catch (\Exception $e) {
-            // Manejar el error si ocurre
-            log_message('error', 'Error al enviar el mensaje: ' . $e->getMessage());
-        }
+        $notif = new NotificacionService();
+        $messageBody = "Estimado/a, un ejecutivo se contactará contigo para brindarte la información sobre tu viaje. Recuerda que PLANEAR & VOLAR es tu aliado #1.";
+        $notif->enviarSms((string) $to, $messageBody);
     }
 }

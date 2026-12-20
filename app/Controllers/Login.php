@@ -22,7 +22,7 @@ class Login extends BaseController
 
         $data = $this->usuario->where('correo', $correo)->first();
 
-        if(hash('sha256', $clave) === $data['clave']){
+        if (!empty($data) && hash('sha256', $clave) === $data['clave']) {
             $dato = [
                 'idUsuario' => $data['id'],
                 'nombre' => $data['nombre'],

@@ -37,7 +37,7 @@
 
 <body>
     <!-- Topbar Start -->
-    <div class="container-fluid pt-3 d-none d-lg-block" style="background-color:  rgb(112, 58, 128); color: #ffffff; text-shadow: none; ">
+    <div class="container-fluid pt-3 d-none d-lg-block" style="background-color:  #0E7490; color: #ffffff; text-shadow: none; ">
 
         <div class="container">
             <div class="row">
@@ -51,19 +51,19 @@
                 </div>
                 <div class="col-lg-6 text-center text-lg-right">
                     <div class="d-inline-flex align-items-center">
-                        <a class="text-primary px-3" href="<?php echo $con['facebook'] ?>">
+                        <a class="text-white px-3" href="<?php echo $con['facebook'] ?>">
                             <i class="fab fa-facebook-f"></i>
                         </a>
-                        <a class="text-primary px-3" href="<?php echo $con['twitter'] ?>">
+                        <a class="text-white px-3" href="<?php echo $con['twitter'] ?>">
                             <i class="fab fa-twitter"></i>
                         </a>
-                        <a class="text-primary px-3" href="<?php echo $con['linkedin'] ?>">
+                        <a class="text-white px-3" href="<?php echo $con['linkedin'] ?>">
                             <i class="fab fa-linkedin-in"></i>
                         </a>
-                        <a class="text-primary px-3" href="<?php echo $con['instagram'] ?>">
+                        <a class="text-white px-3" href="<?php echo $con['instagram'] ?>">
                             <i class="fab fa-instagram"></i>
                         </a>
-                        <a class="text-primary pl-3" href="<?php echo $con['youtube'] ?>">
+                        <a class="text-white pl-3" href="<?php echo $con['youtube'] ?>">
                             <i class="fab fa-youtube"></i>
                         </a>
                     </div>

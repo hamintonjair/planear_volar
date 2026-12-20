@@ -1,5 +1,5 @@
 <!-- Footer Start -->
-<div class="container-fluid " style="background-color:  rgb(112, 58, 128); color: #ffffff; text-shadow: none; margin-top: 10px; ">
+<div class="container-fluid " style="background-color:  #0E7490; color: #ffffff; text-shadow: none; margin-top: 10px; ">
     <div class="row pt-5" style="margin-left:10px ;">
         <?php foreach ($configuracion as $con) { ?>
             <div class="col-lg-4 col-md-6 mb-5">
@@ -40,7 +40,7 @@
     </div>
 </div>
 
-<div class="container-fluid text-white border-top py-4 px-sm-3 px-md-5" style="background-color: rgb(112, 58, 128) !important;">
+<div class="container-fluid text-white border-top py-4 px-sm-3 px-md-5" style="background-color: #0E7490 !important;">
     <div class="row">
         <div class="col-lg-6 text-center text-md-left mb-3 mb-md-0">
             <p class="m-0 text-white-50">Copyright &copy; <?php echo date("Y"); ?> Planearvolar • Todos los derechos reservados.

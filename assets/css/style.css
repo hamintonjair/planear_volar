@@ -2365,19 +2365,19 @@ fieldset:disabled a.btn {
 
 .btn-primary {
   color: #fff;
-  background-color: rgb(112, 58, 128);
+  background-color: #0E7490;
   border-color: rgb(61, 8, 76);
 }
 
 .btn-primary:hover {
   color: #fff;
-  background-color: rgb(112, 58, 128);
+  background-color: #0E7490;
   border-color: rgb(97, 76, 103);
 }
 
 .btn-primary:focus, .btn-primary.focus {
   color: #fff;
-  background-color: rgb(112, 58, 128);
+  background-color: #0E7490;
   border-color: #5f8f25;
   box-shadow: 0 0 0 0.2rem rgba(142, 194, 79, 0.5);
 }
@@ -2661,13 +2661,13 @@ fieldset:disabled a.btn {
 
 .btn-outline-primary {
   color: rgb(207, 195, 211);
-  border-color: rgb(112, 58, 128);
+  border-color: #0E7490;
 }
 
 .btn-outline-primary:hover {
   color: #fff;
-  background-color: rgb(112, 58, 128);
-  border-color: rgb(112, 58, 128);
+  background-color: #0E7490;
+  border-color: #0E7490;
 }
 
 .btn-outline-primary:focus, .btn-outline-primary.focus {
@@ -3208,7 +3208,7 @@ input[type="button"].btn-block {
 .dropdown-item:hover, .dropdown-item:focus {
   color: #eceef2;
   text-decoration: none;
-  background-color: rgb(112, 58, 128);
+  background-color: #0E7490;
 }
 
 .dropdown-item.active, .dropdown-item:active {
@@ -6096,7 +6096,7 @@ a.close.disabled {
 }
 
 .bg-primary {
-  background-color: rgb(112, 58, 128)!important;
+  background-color: #0E7490!important;
 }
 
 a.bg-primary:hover, a.bg-primary:focus,
@@ -9522,7 +9522,7 @@ h6,
 
 .navbar-light .navbar-nav .nav-link:hover,
 .navbar-light .navbar-nav .nav-link.active {
-  color: rgb(112, 58, 128);
+  color: #0E7490;
 }
 
 @media (max-width: 991.98px) {

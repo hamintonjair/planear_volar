@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 use App\Models\VacanteModel;
 use App\Models\AplicacionModel;
 use App\Models\DetallespermisosModel;
-use Twilio\Rest\Client;
+use App\Libraries\NotificacionService;
 
 
 class AdminTrabajos extends BaseController
@@ -245,38 +245,29 @@ class AdminTrabajos extends BaseController
         $aplicacion = $aplicacionModel->find($id);
         
         if ($aplicacionModel->update($id, ['estado' => $estado])) {
-            // Enviar notificación por SMS
-           $this->sendSmsNotification($aplicacion['telefono'], $estado);
-           return $this->response->setJSON(['success' => true]);
+            // Enviar notificación por SMS y Correo
+            $this->sendSmsNotification($aplicacion['telefono'] ?? '', $estado);
+            if (!empty($aplicacion['correo'])) {
+                $notif = new NotificacionService();
+                $nombre = trim(($aplicacion['nombre'] ?? '') . ' ' . ($aplicacion['apellidos'] ?? ''));
+                $notif->enviarCorreo(
+                    $aplicacion['correo'],
+                    'Actualización de tu postulación — Planear & Volar',
+                    '<p>Hola <strong>' . htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') . '</strong>,</p>' .
+                    '<p>El estado de tu postulación en <strong>Planear &amp; Volar</strong> ha cambiado a: <strong>' . htmlspecialchars((string) $estado, ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
+                );
+            }
+            return $this->response->setJSON(['success' => true]);
         } else {
             return $this->response->setJSON(['success' => false]);
         }
     }
-// enviar mensaje al celular d ela notificacion
+    // enviar mensaje al celular de la notificacion (configurado desde Administración > Correo y SMS)
     private function sendSmsNotification($to, $estado)
     {
-
-        $sid = "AC3e55e342d023cce0fc5bce80b06d4121";
-        $token = "f349d9d81d6859ca8b39c2980eca768f";
-        $from = "+12622289140";
-        $twilio = new Client($sid, $token);
-
-        $messageBody = "Etimado/a el estado de su aplicación en PLANEAR VOLAR ha cambiado a $estado";
-
-        try {
-            $message = $twilio->messages->create(
-                $to,
-                [
-                    'from' => $from,
-                    'body' => $messageBody
-                ]
-            );
-
-            log_message('info', 'Mensaje enviado: ' . $message->sid);
-        } catch (\Exception $e) {
-            // Manejar el error si ocurre
-            log_message('error', 'Error al enviar el mensaje: ' . $e->getMessage());
-        }
+        $notif = new NotificacionService();
+        $messageBody = "Estimado/a, el estado de su aplicación en PLANEAR & VOLAR ha cambiado a: $estado";
+        $notif->enviarSms((string) $to, $messageBody);
     }
 
 }

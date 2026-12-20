@@ -65,7 +65,7 @@
     aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
-            <div class="modal-header" style="background-color: #25142d;">
+            <div class="modal-header" style="background-color: #0B4F6C;">
                 <h5 class="modal-title" style="color:white;" id="applyModalLabel">Aplicar a la Vacante</h5>
                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>

@@ -781,6 +781,41 @@ ALTER TABLE `vuelos`
 --
 ALTER TABLE `facturas`
   ADD CONSTRAINT `facturas_ibfk_1` FOREIGN KEY (`reserva_id`) REFERENCES `reservas` (`id`);
+
+-- --------------------------------------------------------
+-- Tablas de configuración de Notificaciones (Correo y SMS Twilio)
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `configuracion_correo` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `etiqueta` varchar(100) NOT NULL DEFAULT 'Principal',
+  `proveedor` varchar(20) NOT NULL DEFAULT 'brevo',
+  `api_key` text DEFAULT NULL,
+  `smtp_host` varchar(150) DEFAULT NULL,
+  `smtp_port` int(11) DEFAULT 587,
+  `smtp_user` varchar(150) DEFAULT NULL,
+  `smtp_pass` text DEFAULT NULL,
+  `smtp_crypto` varchar(10) DEFAULT 'tls',
+  `remitente_correo` varchar(150) NOT NULL,
+  `remitente_nombre` varchar(120) NOT NULL DEFAULT 'Planear & Volar',
+  `es_predeterminada` tinyint(1) NOT NULL DEFAULT 0,
+  `activo` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `configuracion_sms` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `proveedor` varchar(30) NOT NULL DEFAULT 'twilio',
+  `account_sid` varchar(150) DEFAULT NULL,
+  `auth_token` text DEFAULT NULL,
+  `from_number` varchar(40) DEFAULT NULL,
+  `codigo_pais_default` varchar(10) NOT NULL DEFAULT '+57',
+  `activo` tinyint(1) NOT NULL DEFAULT 0,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -25,6 +25,10 @@
                                 <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
                                 Configuración
                             </a>
+                            <a class="nav-link" href="<?php echo base_url(); ?>notificaciones">
+                                <div class="sb-nav-link-icon"><i class="fas fa-bell"></i></div>
+                                Correo y SMS
+                            </a>
                             <a class="nav-link" href="<?php echo base_url(); ?>usuarios">
                                 <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
                                 Usuarios

@@ -1,0 +1,73 @@
+/* Planear & Volar — Ocean Teal / Aviation Blue Admin Theme */
+:root {
+    --pv-navy: #083344;
+    --pv-ocean: #0B4F6C;
+    --pv-teal: #0E7490;
+    --pv-cyan: #0891B2;
+    --pv-sky: #38BDF8;
+    --pv-amber: #F59E0B;
+}
+
+.sb-topnav.bg-dark {
+    background: linear-gradient(90deg, #083344 0%, #0B4F6C 100%) !important;
+    box-shadow: 0 2px 10px rgba(8, 51, 68, 0.25);
+}
+
+.sb-sidenav-dark {
+    background: linear-gradient(180deg, #083344 0%, #0B4F6C 60%, #0E7490 100%) !important;
+    color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .sb-sidenav-menu-heading {
+    color: rgba(186, 230, 253, 0.65) !important;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .nav-link {
+    color: rgba(255, 255, 255, 0.8) !important;
+    border-radius: 8px;
+    margin: 2px 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .nav-link .sb-nav-link-icon {
+    color: rgba(186, 230, 253, 0.7) !important;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .nav-link:hover,
+.sb-sidenav-dark .sb-sidenav-menu .nav-link.active {
+    background-color: rgba(56, 189, 248, 0.18) !important;
+    color: #ffffff !important;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .nav-link:hover .sb-nav-link-icon,
+.sb-sidenav-dark .sb-sidenav-menu .nav-link.active .sb-nav-link-icon {
+    color: #38BDF8 !important;
+}
+
+.pv-admin-banner {
+    background: linear-gradient(135deg, #083344 0%, #0B4F6C 55%, #0E7490 100%) !important;
+    color: #ffffff;
+}
+
+.pv-card-header {
+    background: linear-gradient(135deg, #0B4F6C 0%, #0E7490 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.modal-header.headerRegister,
+.modal-header[style*="#0B4F6C"] {
+    background: linear-gradient(135deg, #0B4F6C 0%, #0E7490 100%) !important;
+    color: #ffffff !important;
+}
+
+.btn-primary {
+    background-color: #0E7490 !important;
+    border-color: #0E7490 !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #0B4F6C !important;
+    border-color: #0B4F6C !important;
+}

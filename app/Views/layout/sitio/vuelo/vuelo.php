@@ -169,7 +169,7 @@
     aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <div class="modal-header" style="background-color: #25142d; color:white">
+            <div class="modal-header" style="background-color: #0B4F6C; color:white">
                 <h5 class="modal-title" id="personalDataModalLabel">Datos Personales</h5>
                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>

@@ -1,6 +1,6 @@
 <div id="layoutSidenav_content">
     <main>
-        <div class="container-fluid px-4" style="background-color: #25142d; height: auto;">
+        <div class="container-fluid px-4" style="background-color: #0B4F6C; height: auto;">
             <div class="content-container py-3">
                 <h1 style="color: white;">Testimonios</h1>
                 <h6 style="color: white;">Administración de los testimonios</h6>
@@ -31,7 +31,7 @@
         <div class='modal fade' id='ModalTestimonios' tabindex='-1' role='dialog' aria-labelledby='modelTitleId' aria-hidden='true'>
     <div class='modal-dialog modal-lg' role='document'>
         <div class='modal-content'>
-            <div class='modal-header headerRegister' style="background-color: #25142d; color:white">
+            <div class='modal-header headerRegister' style="background-color: #0B4F6C; color:white">
                 <h5 class='modal-title' id='titleModal'>Nuevo Testimonio</h5>
                 <button type='button' class='close' data-bs-dismiss='modal' aria-label='Close'>
                     <span aria-hidden='true'>&times;</span>
