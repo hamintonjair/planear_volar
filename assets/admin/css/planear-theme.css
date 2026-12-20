@@ -123,18 +123,59 @@
     font-weight: 600;
 }
 
-/* Prevent wide DataTables from breaking the sidebar layout */
-#layoutSidenav #layoutSidenav_content {
-    min-width: 0 !important;
-    max-width: 100%;
+/* Clean, rock-solid SB Admin layout across all admin views & screen sizes */
+html, body {
     overflow-x: hidden;
+    max-width: 100%;
+}
+
+.sb-nav-fixed #layoutSidenav {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+}
+
+.sb-nav-fixed #layoutSidenav #layoutSidenav_content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden;
+    transition: padding-left 0.15s ease-in-out !important;
+}
+
+@media (min-width: 992px) {
+    .sb-nav-fixed:not(.sb-sidenav-toggled) #layoutSidenav #layoutSidenav_content {
+        padding-left: 225px !important;
+        margin-left: 0 !important;
+    }
+    .sb-nav-fixed.sb-sidenav-toggled #layoutSidenav #layoutSidenav_content {
+        padding-left: 0 !important;
+        margin-left: 0 !important;
+    }
+}
+
+.sb-nav-fixed #layoutSidenav #layoutSidenav_content > main,
+.sb-nav-fixed #layoutSidenav #layoutSidenav_content > footer {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .dataTable-container,
-.table-responsive {
-    width: 100%;
+.table-responsive,
+.dataTables_wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
+}
+
+.dataTable-container table.dataTable {
+    width: 100% !important;
 }
 
 .modal-header[style*="#0B4F6C"] .btn-close,

@@ -14,6 +14,6 @@
         <link href="<?php echo base_url(); ?>assets/admin/css/dataTables.dataTables.min.css" rel="stylesheet" />
         <script src="<?php echo base_url(); ?>assets/admin/js/all.min.js" crossorigin="anonymous"></script>
         <link href="<?php echo base_url(); ?>assets/admin/css/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-        <link href="<?php echo base_url(); ?>assets/admin/css/planear-theme.css?v=20261220c" rel="stylesheet" />
+        <link href="<?php echo base_url(); ?>assets/admin/css/planear-theme.css?v=20261220e" rel="stylesheet" />
 
     </head>
