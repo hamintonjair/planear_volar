@@ -167,43 +167,82 @@
 <!-- Modal Formulario Datos Personales -->
 <div class="modal fade" id="personalDataModal" tabindex="-1" role="dialog" aria-labelledby="personalDataModalLabel"
     aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header" style="background-color: #0B4F6C; color:white">
-                <h5 class="modal-title" id="personalDataModalLabel">Datos Personales</h5>
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+            <div class="modal-header" style="background:linear-gradient(135deg,#0B4F6C 0%,#0E7490 100%);">
+                <h5 class="modal-title text-white font-weight-bold" id="personalDataModalLabel">
+                    <i class="fas fa-plane-departure mr-2"></i>Completa tus Datos de Vuelo
+                </h5>
                 <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity:0.9;">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <label for="">Todos los campos con (<font color="red">*</font>) son obligatorios.</label>
+            <div class="modal-body p-4" style="background:#f8fafc;">
+                <div class="p-3 rounded mb-4 text-white" style="background:linear-gradient(135deg,#083344 0%,#0E7490 100%);">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <small class="text-white-50 text-uppercase">Origen</small>
+                            <h5 class="mb-0 text-white font-weight-bold" id="resumenDesde">-</h5>
+                        </div>
+                        <div class="text-center px-3">
+                            <i class="fas fa-plane fa-lg text-info"></i>
+                            <div class="small text-white-50" id="resumenPasajeros">1 pasajero(s)</div>
+                        </div>
+                        <div class="text-right">
+                            <small class="text-white-50 text-uppercase">Destino</small>
+                            <h5 class="mb-0 text-white font-weight-bold" id="resumenHacia">-</h5>
+                        </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-top small text-white-50" style="border-color:rgba(255,255,255,0.2)!important;">
+                        <i class="fas fa-calendar-alt mr-1"></i> Ida: <strong class="text-white" id="resumenIda">-</strong>
+                        &nbsp;&bull;&nbsp; Regreso: <strong class="text-white" id="resumenRegreso">Solo ida</strong>
+                    </div>
+                </div>
 
-                <form id="personalDataForm">
-                    <div class="form-group">
-                        <label for="nombre">Nombre(<font color="red">*</font>)</label>
-                        <input type="text" class="form-control" id="nombre" name="nombre" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="apellido">Apellido(<font color="red">*</font>)</label>
-                        <input type="text" class="form-control" id="apellido" name="apellido" required>
-                    </div>
+                <p class="small text-muted mb-3">Los campos marcados con (<span class="text-danger font-weight-bold">*</span>) son obligatorios.</p>
 
-                    <div class="form-group">
-                        <label for="cedula">Cédula(<font color="red">*</font>)</label>
-                        <input type="text" class="form-control" id="cedula" name="cedula" minlength="8" maxlength="10"
-                            required pattern="\d{8,10}">
+                <form id="personalDataForm" class="bg-white p-3 rounded border">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="nombre">Nombre <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ingresa tu nombre" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="apellido">Apellidos <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="apellido" name="apellido" placeholder="Ingresa tus apellidos" required>
+                            </div>
+                        </div>
                     </div>
-
-                    <div class="form-group">
-                        <label for="correo">Correo(<font color="red">*</font>)</label>
-                        <input type="email" class="form-control" id="correo" name="correo" required>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="cedula">Cédula <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="cedula" name="cedula" minlength="6" maxlength="12"
+                                    placeholder="Número de documento" required pattern="\d{6,12}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="telefono">Teléfono / WhatsApp <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="telefono" maxlength="15"
+                                    name="telefono" placeholder="Ej: 3124956232" required>
+                            </div>
+                        </div>
                     </div>
                     <div class="form-group">
-                        <label for="telefono">Teléfono(<font color="red">*</font>)</label>
-                        <input type="number" class="form-control valid validNumber" id="telefono" maxlength="10"
-                            name="telefono" required>
+                        <label for="correo">Correo electrónico <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="correo" name="correo" placeholder="tu@correo.com" required>
+                        <small class="text-muted">Te enviaremos la confirmación y cotización de tu vuelo a este correo.</small>
                     </div>
-                    <button type="submit" class="btn btn-primary">Enviar</button>
+                    <div class="d-flex justify-content-end" style="gap:10px;">
+                        <button type="button" class="btn btn-outline-secondary px-4" data-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary px-4 font-weight-bold" id="btnEnviarVuelo">
+                            <i class="fas fa-paper-plane mr-1"></i> Enviar Solicitud
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -273,11 +312,24 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     $('#submit-btn').click(function() {
+        const desde = $('#desde').val() || '-';
+        const hacia = $('#hacia').val() || '-';
+        const ida = $('#fecha_ida').val() || '-';
+        const regreso = $('#fecha_regreso').val() || 'Solo ida';
+        const pasajeros = $('#cantidad_pasajeros').val() || '1';
+        $('#resumenDesde').text(desde);
+        $('#resumenHacia').text(hacia);
+        $('#resumenIda').text(ida);
+        $('#resumenRegreso').text(regreso);
+        $('#resumenPasajeros').text(pasajeros + ' pasajero(s)');
         $('#personalDataModal').modal('show');
     });
 
     $('#personalDataForm').submit(function(e) {
         e.preventDefault();
+
+        const $btn = $('#btnEnviarVuelo');
+        $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Enviando...');
 
         let formData = {
             desde: $('#desde').val(),
@@ -293,31 +345,33 @@ document.addEventListener("DOMContentLoaded", function() {
         };
         let base_url = "<?= base_url() ?>";
 
-        // let base_url = 'https://maroon-echidna-102598.hostingersite.com/';
-
         $.ajax({
             url: base_url + 'vuelos/reservar',
             type: 'POST',
             data: formData,
+            dataType: 'json',
             success: function(response) {
                 swal({
-                    title: "Success",
-                    text: "Datos enviados correctamente",
+                    title: "¡Solicitud enviada!",
+                    text: "Hemos recibido tu solicitud de vuelo y te enviamos confirmación a tu correo.",
                     icon: "success",
                     button: "OK",
+                }).then(function() {
+                    document.querySelector('#personalDataForm').reset();
+                    $('#personalDataModal').modal('hide');
+                    location.reload();
                 });
-                document.querySelector('#personalDataForm').reset();
-                $('#personalDataModal').modal('hide');
-                location.reload();
-
             },
-            error: function(error) {
+            error: function() {
                 swal({
                     title: "Error",
-                    text: "Error al enviar los datos",
+                    text: "No se pudo enviar la solicitud. Intenta nuevamente.",
                     icon: "error",
                     button: "OK",
                 });
+            },
+            complete: function() {
+                $btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-1"></i> Enviar Solicitud');
             }
         });
     });

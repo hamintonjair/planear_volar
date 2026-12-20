@@ -346,7 +346,7 @@ CREATE TABLE `reservas` (
   `id` int(11) NOT NULL,
   `nombre` varchar(50) NOT NULL,
   `apellidos` varchar(50) NOT NULL,
-  `telefono` int(11) NOT NULL,
+  `telefono` varchar(25) NOT NULL,
   `correo` varchar(100) NOT NULL,
   `destino` int(11) NOT NULL,
   `estado` varchar(20) NOT NULL DEFAULT 'Contactar'
