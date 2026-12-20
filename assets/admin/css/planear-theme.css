@@ -122,3 +122,23 @@
     font-size: 11px;
     font-weight: 600;
 }
+
+/* Prevent wide DataTables from breaking the sidebar layout */
+#layoutSidenav #layoutSidenav_content {
+    min-width: 0 !important;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.dataTable-container,
+.table-responsive {
+    width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+.modal-header[style*="#0B4F6C"] .btn-close,
+.modal-header.headerRegister .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+    opacity: 0.9;
+}

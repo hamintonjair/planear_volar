@@ -2,7 +2,7 @@
 namespace App\Controllers;
 
 use App\Models\PermisosModel;
-use App\Models\DetallesPermisosModel;
+use App\Models\DetallespermisosModel;
 
 class AdminPermisos extends BaseController {
 
@@ -11,7 +11,7 @@ class AdminPermisos extends BaseController {
 
     public function __construct() {
         $this->permisosModel = new PermisosModel();
-        $this->detallePermisosModel = new DetallesPermisosModel();
+        $this->detallePermisosModel = new DetallespermisosModel();
     }
 
     public function obtenerPermisos($usuarioId) {

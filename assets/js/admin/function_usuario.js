@@ -446,6 +446,7 @@ function guardarPermisos(event) {
 }
 // perfil
 document.addEventListener("DOMContentLoaded", function () {
+    if (!document.getElementById("frmPerfil")) return;
     // Botón para habilitar la edición
     document.getElementById("btnHabilitar").addEventListener("click", function () {
         let formElements = document.querySelectorAll("#frmPerfil input, #frmPerfil select");
