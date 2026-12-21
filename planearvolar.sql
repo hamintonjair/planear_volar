@@ -346,6 +346,7 @@ CREATE TABLE `reservas` (
   `id` int(11) NOT NULL,
   `nombre` varchar(50) NOT NULL,
   `apellidos` varchar(50) NOT NULL,
+  `cedula` varchar(25) DEFAULT NULL,
   `telefono` varchar(25) NOT NULL,
   `correo` varchar(100) NOT NULL,
   `destino` int(11) NOT NULL,
@@ -815,6 +816,39 @@ CREATE TABLE IF NOT EXISTS `paquete_fotos` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `idx_paquete_fotos_paquete` (`paquete_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `configuracion_wompi` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `modo` varchar(20) NOT NULL DEFAULT 'sandbox',
+  `public_key` varchar(255) DEFAULT NULL,
+  `private_key_enc` text DEFAULT NULL,
+  `events_secret_enc` text DEFAULT NULL,
+  `integrity_secret_enc` text DEFAULT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT 0,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `pagos_wompi` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `reserva_turistica_id` int(11) NOT NULL,
+  `referencia` varchar(120) NOT NULL,
+  `monto_cop` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `monto_centavos` bigint(20) NOT NULL DEFAULT 0,
+  `moneda` varchar(10) NOT NULL DEFAULT 'COP',
+  `estado` varchar(30) NOT NULL DEFAULT 'PENDING',
+  `wompi_tx_id` varchar(120) DEFAULT NULL,
+  `metodo_pago` varchar(80) DEFAULT NULL,
+  `correo_cliente` varchar(150) DEFAULT NULL,
+  `aplicado_a_reserva` tinyint(1) NOT NULL DEFAULT 0,
+  `pagado_en` datetime DEFAULT NULL,
+  `respuesta_raw` longtext DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_pagos_wompi_ref` (`referencia`),
+  KEY `idx_pagos_wompi_reserva` (`reserva_turistica_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 COMMIT;

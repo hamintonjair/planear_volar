@@ -8,6 +8,8 @@ use App\Models\DetallespermisosModel;
 use App\Models\DestinoModel;
 use App\Models\PaqueteModel;
 use App\Models\OfertaModel;
+use App\Models\ClientesModel;
+use App\Models\ReservaTuristicaModel;
 
 class AdminReservas extends BaseController
 {
@@ -19,7 +21,7 @@ class AdminReservas extends BaseController
         $this->reservaModel = new ReservaModel();
         $this->permisos = new DetallespermisosModel();
         $this->destinoModel = new DestinoModel();
-        $this->asegurarColumnaTelefono();
+        $this->reservaModel->asegurarColumnas();
     }
 
     private function asegurarColumnaTelefono(): void
@@ -121,6 +123,83 @@ class AdminReservas extends BaseController
             'message' => $emailSent
                 ? 'Estado actualizado a "' . $estado . '" y correo enviado a ' . $reserva['correo'] . '.'
                 : 'Estado actualizado a "' . $estado . '". ' . ($emailMsg ?: ''),
+        ]);
+    }
+
+    /**
+     * Convierte una solicitud de reserva en Cliente (si no existe) + Factura en reservas_turistica.
+     */
+    public function convertirAFactura($id)
+    {
+        $session = session();
+        if (!$session->get('activo')) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Sesión expirada.']);
+        }
+
+        $reserva = $this->reservaModel->find((int) $id);
+        if (!$reserva) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Solicitud de reserva no encontrada.']);
+        }
+
+        $cedulaInput = trim((string) ($this->request->getPost('cedula') ?: ($reserva['cedula'] ?? '')));
+        $direccionInput = trim((string) ($this->request->getPost('direccion') ?: 'Por confirmar'));
+
+        $clienteModel = new ClientesModel();
+        $cliente = null;
+        if ($cedulaInput !== '') {
+            $cliente = $clienteModel->where('cedula', $cedulaInput)->first();
+        }
+        if (!$cliente && !empty($reserva['correo'])) {
+            $cliente = $clienteModel->where('correo', trim((string) $reserva['correo']))->first();
+        }
+
+        $clienteCreado = false;
+        if (!$cliente) {
+            $cedulaFinal = $cedulaInput !== '' ? $cedulaInput : ('SOL-' . $reserva['id']);
+            $clienteId = $clienteModel->insert([
+                'nombre'    => trim((string) ($reserva['nombre'] ?? '')),
+                'apellidos' => trim((string) ($reserva['apellidos'] ?? '')),
+                'cedula'    => $cedulaFinal,
+                'telefono'  => trim((string) ($reserva['telefono'] ?? '')),
+                'direccion' => $direccionInput,
+                'correo'    => trim((string) ($reserva['correo'] ?? '')),
+                'estado'    => 1,
+            ]);
+            $clienteCreado = true;
+        } else {
+            $clienteId = (int) $cliente['id'];
+            if ($cedulaInput !== '' && (empty($cliente['cedula']) || $cliente['cedula'] === '2147483647')) {
+                $clienteModel->update($clienteId, ['cedula' => $cedulaInput]);
+            }
+        }
+
+        $paquete = $this->paqueteModel->find((int) ($reserva['destino'] ?? 0));
+        $costo = $paquete ? (float) $paquete['costo'] : 0.0;
+
+        $rtModel = new ReservaTuristicaModel();
+        $rtId = $rtModel->insert([
+            'cliente_id'    => $clienteId,
+            'paquete_id'    => (int) ($reserva['destino'] ?? 0),
+            'guia_id'       => 0,
+            'fecha_reserva' => date('Y-m-d'),
+            'costo'         => $costo,
+            'estado'        => 'Reservado',
+            'abono'         => 0,
+        ]);
+
+        // Guardar cédula si fue ingresada y marcar solicitud como Confirmado
+        $upd = ['estado' => 'Confirmado'];
+        if ($cedulaInput !== '') {
+            $upd['cedula'] = $cedulaInput;
+        }
+        $this->reservaModel->update((int) $id, $upd);
+
+        return $this->response->setJSON([
+            'ok'                   => true,
+            'reserva_turistica_id' => (int) $rtId,
+            'cliente_creado'       => $clienteCreado,
+            'redirect_url'         => base_url('reservas/hotel'),
+            'message'              => ($clienteCreado ? 'Cliente registrado automáticamente y ' : '') . 'Factura de reserva #' . $rtId . ' creada. Ahora puedes enviar el enlace de pago Wompi desde Facturar Reservas.',
         ]);
     }
 }

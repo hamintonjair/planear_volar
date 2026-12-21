@@ -82,6 +82,17 @@ $routes->post('notificaciones/correos/predeterminada/(:num)', 'AdminNotificacion
 $routes->post('notificaciones/correos/eliminar/(:num)', 'AdminNotificaciones::eliminarCorreo/$1');
 $routes->post('notificaciones/correos/probar', 'AdminNotificaciones::probarCorreo');
 
+// PASARELA DE PAGOS WOMPI (ADMIN + CHECKOUT PUBLICO + WEBHOOK)
+$routes->get('pagos/wompi', 'AdminWompi::index');
+$routes->get('pagos/wompi/obtener', 'AdminWompi::obtener');
+$routes->post('pagos/wompi/guardar', 'AdminWompi::guardar');
+$routes->post('pagos/wompi/enviar-enlace', 'AdminWompi::enviarEnlacePago');
+$routes->post('pagos/wompi/verificar/(:num)', 'AdminWompi::verificarPago/$1');
+$routes->post('reservas/convertir-factura/(:num)', 'AdminReservas::convertirAFactura/$1');
+$routes->get('pagar/confirmacion', 'PagosWompi::confirmacion');
+$routes->get('pagar/(:segment)', 'PagosWompi::checkout/$1');
+$routes->post('wompi/webhook', 'PagosWompi::webhook');
+
 // DESTINO
 $routes->get('destinos', 'AdminDestinos::destinations');
 $routes->get('destinos/listar', 'AdminDestinos::listar');

@@ -1,118 +1,207 @@
 <div id="layoutSidenav_content">
     <main>
-        <div class="container-fluid px-4" style="background-color: #0B4F6C; height: auto;">
-            <div class="content-container py-3">
-                <h1 style="color: white;">Crear reserva turistica</h1>
-                <h6 style="color: white;">Administración </h6>
+        <div class="container-fluid px-4 pv-admin-banner">
+            <div class="content-container py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h1 class="text-white mb-1"><i class="fas fa-file-invoice-dollar me-2"></i>Facturar Reservas y Pagos Wompi</h1>
+                    <h6 class="text-white-50 mb-0">Gestiona facturas PDF, abonos, cobros en línea por Wompi y validación de depósitos</h6>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-light fw-semibold" href="<?= base_url('pagos/wompi') ?>">
+                        <i class="fas fa-cog me-1"></i> Configurar Wompi
+                    </a>
+                </div>
             </div>
         </div>
+
         <div class="container-fluid px-4 mt-4">
-            <div class="d-flex justify-content-start mb-3">
-                <a class="btn btn-success " href="<?php echo base_url() ?>reservas/crear" role="button">Crear Reserva</a>
-                <button class="btn btn-primary ml-2" onclick="abonar();" data-toggle="modal">Abonar</button>
-
+            <div class="d-flex flex-wrap justify-content-start gap-2 mb-3">
+                <a class="btn btn-success" href="<?php echo base_url('reservas/crear') ?>" role="button">
+                    <i class="fas fa-plus me-1"></i> Crear Reserva
+                </a>
+                <button class="btn btn-primary" onclick="abonar();" data-toggle="modal">
+                    <i class="fas fa-hand-holding-usd me-1"></i> Abonar Manual
+                </button>
             </div>
         </div>
 
-        <br><br>
-        <div class="container-fluid px-4 dataTable-container">
-            <table class="table table-striped table-bordered" style="width:100%" id="TableReservaTuristica">
+        <div class="container-fluid px-4 dataTable-container mb-5">
+            <table class="table table-striped table-bordered align-middle" style="width:100%" id="TableReservaTuristica">
                 <thead class="thead-dark">
                     <tr>
                         <th>#</th>
                         <th>Cliente</th>
                         <th>Paquete</th>
-                        <th>Guía</th>
-                        <th>Fecha Reserva</th>
-                        <th>Costo</th>
-                        <th>Pago</th>
+                        <th>Fecha</th>
+                        <th>Costo / Pagado</th>
+                        <th>Pago Wompi</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($reservas as $reserva) : ?>
+                    <?php foreach ($reservas as $reserva) :
+                        $costo = (float) ($reserva['costo'] ?? 0);
+                        $abono = (float) ($reserva['abono'] ?? 0);
+                        $saldo = max(0, $costo - $abono);
+                        $pagoW = $reserva['pago_wompi'] ?? null;
+                        $estW = $pagoW ? strtoupper((string) $pagoW['estado']) : '';
+                    ?>
                         <tr>
-                            <td><?= $reserva['id']; ?></td>
-                            <td><?= $reserva['cliente_nombre']; ?></td>
-                            <td><?= $reserva['paquete_nombre']; ?></td>
-                            <td><?= $reserva['guia_nombre']; ?></td>
-                            <td><?= $reserva['fecha_reserva']; ?></td>
-                            <td>$<?= number_format($reserva['costo'], 2, ',', '.'); ?></td>
-                            <td>$<?= number_format($reserva['abono'], 2, ',', '.'); ?></td>
-                            <?php if (($reserva['estado'] == 'Reservado')) { ?>
-                                <td><span class="badge badge-success"><?= $reserva['estado']; ?></span></td>
-
-                            <?php } else {; ?>
-                                <td><span class="badge badge-danger"><?= $reserva['estado']; ?></span></td>
-                            <?php } ?>
+                            <td class="fw-semibold"><?= (int) $reserva['id']; ?></td>
                             <td>
-                                <a href="<?= base_url('reservas/generarFactura/' . $reserva['id']); ?>" class="btn btn-danger" target="_blank"> <i class="fas fa-file-pdf"></i></a>
-
-                                <?php
-                                if ($reserva['estado'] == 'Reservado') { ?>
-                                    <!-- desabilitar restaurar -->
-                                    <a href="<?= base_url('reservas/anular/' . $reserva['id']); ?>" class="btn btn-warning"> <i class="fas fa-times" disabled></i></a>
-
-
-                                <?php  } else {; ?>
-                                    <!-- habilitar restaurar y desabilita anular -->
-                                    <a href="<?= base_url('reservas/restaurar/' . $reserva['id']); ?>" class="btn btn-success">
+                                <div class="fw-semibold"><?= esc($reserva['cliente_nombre']); ?></div>
+                                <?php if (!empty($reserva['cliente_correo'])): ?>
+                                    <small class="text-muted"><?= esc($reserva['cliente_correo']); ?></small>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div><?= esc($reserva['paquete_nombre']); ?></div>
+                                <small class="text-muted">Guía: <?= esc($reserva['guia_nombre']); ?></small>
+                            </td>
+                            <td class="text-nowrap"><?= esc($reserva['fecha_reserva']); ?></td>
+                            <td class="text-nowrap">
+                                <div><strong>Total:</strong> $<?= number_format($costo, 0, ',', '.'); ?></div>
+                                <div class="small text-success"><strong>Pagado:</strong> $<?= number_format($abono, 0, ',', '.'); ?></div>
+                                <?php if ($saldo > 0): ?>
+                                    <div class="small text-danger"><strong>Saldo:</strong> $<?= number_format($saldo, 0, ',', '.'); ?></div>
+                                <?php else: ?>
+                                    <span class="badge bg-success">Pagado 100%</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <?php if ($estW === 'APPROVED'): ?>
+                                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Depositado (Wompi)</span>
+                                    <div class="small text-muted mt-1">
+                                        Tx: <code><?= esc($pagoW['wompi_tx_id'] ?? '') ?></code><br>
+                                        <?= esc($pagoW['metodo_pago'] ?? '') ?> &bull; $<?= number_format((float) ($pagoW['monto_cop'] ?? 0), 0, ',', '.') ?>
+                                    </div>
+                                <?php elseif ($estW === 'PENDING'): ?>
+                                    <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Enlace enviado (Pendiente)</span>
+                                    <div class="small mt-1">
+                                        <a href="<?= base_url('pagar/' . esc($pagoW['referencia'])) ?>" target="_blank" class="text-decoration-none">Ver link</a>
+                                    </div>
+                                <?php elseif ($estW === 'DECLINED' || $estW === 'VOIDED' || $estW === 'ERROR'): ?>
+                                    <span class="badge bg-danger"><?= esc($estW) ?></span>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary">Sin cobro online</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <?php if ($reserva['estado'] == 'Reservado'): ?>
+                                    <span class="badge bg-success"><?= esc($reserva['estado']); ?></span>
+                                <?php else: ?>
+                                    <span class="badge bg-danger"><?= esc($reserva['estado']); ?></span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-nowrap">
+                                <a href="<?= base_url('reservas/generarFactura/' . $reserva['id']); ?>" class="btn btn-danger btn-sm" target="_blank" title="Descargar Factura PDF">
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
+                                <?php if ($reserva['estado'] == 'Reservado' && $saldo > 0): ?>
+                                    <button type="button" class="btn btn-primary btn-sm"
+                                        onclick="abrirModalCobroWompi(<?= (int) $reserva['id'] ?>, '<?= esc($reserva['cliente_nombre'], 'js') ?>', '<?= esc($reserva['cliente_correo'], 'js') ?>', <?= $saldo ?>)"
+                                        title="Generar y enviar enlace de pago Wompi">
+                                        <i class="fas fa-credit-card"></i>
+                                    </button>
+                                <?php endif; ?>
+                                <?php if ($pagoW && $estW !== 'APPROVED'): ?>
+                                    <button type="button" class="btn btn-info btn-sm text-white"
+                                        onclick="verificarPagoWompi(<?= (int) $reserva['id'] ?>)"
+                                        title="Verificar estado de pago en Wompi">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                <?php endif; ?>
+                                <?php if ($reserva['estado'] == 'Reservado'): ?>
+                                    <a href="<?= base_url('reservas/anular/' . $reserva['id']); ?>" class="btn btn-warning btn-sm" title="Anular reserva">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                <?php else: ?>
+                                    <a href="<?= base_url('reservas/restaurar/' . $reserva['id']); ?>" class="btn btn-success btn-sm" title="Restaurar reserva">
                                         <i class="fas fa-redo"></i>
                                     </a>
-
-                                <?php } ?>
-
-
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-
     </main>
-    <!-- Modal para abonar -->
 
+    <!-- Modal Enviar Cobro Wompi -->
+    <div class="modal fade" id="ModalWompiCobro" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+                <div class="modal-header" style="background:linear-gradient(135deg,#0B4F6C 0%,#0E7490 100%);color:#fff;">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-credit-card me-2"></i>Enviar Enlace de Pago Wompi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="frmCobroWompi">
+                        <input type="hidden" id="cw_reserva_id" name="reserva_id">
+                        <div class="alert alert-info small py-2 mb-3">
+                            <strong>Cliente:</strong> <span id="cw_cliente_lbl"></span><br>
+                            <strong>Correo:</strong> <span id="cw_correo_lbl"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cw_monto" class="form-label fw-semibold">Valor a cobrar ahora (COP)</label>
+                            <input type="number" class="form-control" id="cw_monto" name="monto" min="1500" step="100" required>
+                            <small class="text-muted">Puedes cobrar el saldo total o un abono parcial (mínimo $1.500 COP en Wompi).</small>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="cw_enviar_correo" name="enviar_correo" value="1" checked>
+                            <label class="form-check-label" for="cw_enviar_correo">Enviar enlace automáticamente al correo del cliente</label>
+                        </div>
+                        <div id="cw_resultado_link" style="display:none;" class="mb-3">
+                            <label class="form-label small fw-semibold text-success">Enlace generado (listo para copiar):</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control form-control-sm" id="cw_link_input" readonly>
+                                <button type="button" class="btn btn-sm btn-outline-success" id="btnCopiarLinkWompi"><i class="fas fa-copy"></i></button>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="submit" class="btn btn-primary" id="btnGenerarLinkWompi">
+                                <i class="fas fa-paper-plane me-1"></i> Generar y Enviar Link
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para abonar manual -->
     <div class="modal fade" id="ModalAbono" tabindex="-1" role="dialog" aria-labelledby="modalAbonoLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header" style="background-color: #0B4F6C; color:white">
-                    <h5 class="modal-title" id="modalAbonoLabel">Abonar a Deuda</h5>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <h5 class="modal-title" id="modalAbonoLabel">Abonar a Deuda (Manual)</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="frmAbono" autocomplete="off" enctype="multipart/form-data">
-                        <!-- Lista de clientes con deuda -->
                         <div class="form-group">
                             <label for="clienteConDeuda">Selecciona un cliente con deuda</label>
                             <select name="clienteConDeuda" id="clienteConDeuda" class="form-control" required onchange="abonos()">
-                                <!-- Iterar sobre los clientes con deuda -->
                                 <option value="0">Seleccionar..</option>
                                 <?php foreach ($reservas as $reserva) : ?>
-                                    <?php if($reserva['estado'] == "Reservado"){?>
-                                        <?php if ($reserva['costo'] > $reserva['abono']) : ?>
-                                            <option value="<?= $reserva['id']; ?>" data-deuda="<?= $reserva['costo'] - $reserva['abono']; ?>">
-                                                <?= $reserva['cliente_nombre']; ?> - Deuda: <?= number_format($reserva['costo'] - $reserva['abono'], 0, ',', '.'); ?>
-                                            </option>
-                                        <?php endif;} ?>
-                                <?php endforeach;?>
+                                    <?php if ($reserva['estado'] == "Reservado" && $reserva['costo'] > $reserva['abono']) : ?>
+                                        <option value="<?= $reserva['id']; ?>" data-deuda="<?= $reserva['costo'] - $reserva['abono']; ?>">
+                                            #<?= $reserva['id']; ?> - <?= esc($reserva['cliente_nombre']); ?> - Saldo: $<?= number_format($reserva['costo'] - $reserva['abono'], 0, ',', '.'); ?>
+                                        </option>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
                             </select>
                         </div>
-
-                        <!-- Campo para el valor del abono -->
-                        <div class="form-group">
+                        <div class="form-group mt-3">
                             <label for="valorAbono">Valor del abono</label>
                             <input type="number" name="valorAbono" id="valorAbono" class="form-control" placeholder="Ingresa el valor del abono">
                         </div>
-
-                        <!-- Mensaje de error -->
-                        <div id="errorMensaje" class="alert alert-danger" style="display:none;">
+                        <div id="errorMensaje" class="alert alert-danger mt-2" style="display:none;">
                             El abono no puede ser mayor a la deuda.
                         </div>
-
                         <div class="modal-footer">
                             <button type="submit" class="btn btn-primary">Guardar Abono</button>
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
@@ -126,7 +215,7 @@
     <footer class="py-4 bg-light mt-auto">
         <div class="container-fluid px-4">
             <div class="d-flex align-items-center justify-content-between small">
-                <div class="text-muted">Copyright &copy; 2026 Brisa &amp; Destino — Todos los derechos reservados</div>
+                <div class="text-muted">Copyright &copy; <?= date('Y') ?> Brisa &amp; Destino — Todos los derechos reservados</div>
                 <div>
                     <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" class="text-muted fw-semibold">Developer Jojama — Visite mi página web</a>
                 </div>
@@ -134,21 +223,81 @@
         </div>
     </footer>
 </div>
+
 <script>
     function abonar() {
         $("#ModalAbono").modal("show");
     }
-    document.addEventListener("DOMContentLoaded", function() {
-        // Captura el evento de envío del formulario
-        $('#frmAbono').submit(function(e) {
-            e.preventDefault(); // Evita la recarga de la página
 
-            // Obtiene los valores del formulario
+    function abonos() {
+        let deuda = parseFloat($('#clienteConDeuda option:selected').data('deuda'));
+        document.getElementById('valorAbono').value = deuda || '';
+    }
+
+    function abrirModalCobroWompi(reservaId, cliente, correo, saldo) {
+        document.getElementById('cw_reserva_id').value = reservaId;
+        document.getElementById('cw_cliente_lbl').textContent = cliente;
+        document.getElementById('cw_correo_lbl').textContent = correo || 'Sin correo registrado';
+        document.getElementById('cw_monto').value = Math.round(saldo);
+        document.getElementById('cw_resultado_link').style.display = 'none';
+        new bootstrap.Modal(document.getElementById('ModalWompiCobro')).show();
+    }
+
+    function verificarPagoWompi(reservaId) {
+        fetch('<?= base_url('pagos/wompi/verificar/') ?>' + reservaId, { method: 'POST' })
+            .then(r => r.json())
+            .then(res => {
+                swal(res.ok ? 'Estado Wompi' : 'Aviso', res.message, res.ok ? 'info' : 'warning')
+                    .then(() => { if (res.ok) location.reload(); });
+            })
+            .catch(() => swal('Error', 'No se pudo consultar Wompi.', 'error'));
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById('frmCobroWompi').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnGenerarLinkWompi');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Generando...';
+
+            const fd = new FormData(this);
+            if (!document.getElementById('cw_enviar_correo').checked) {
+                fd.set('enviar_correo', '0');
+            }
+
+            fetch('<?= base_url('pagos/wompi/enviar-enlace') ?>', {
+                method: 'POST',
+                body: fd
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.ok) {
+                    document.getElementById('cw_link_input').value = res.link_pago;
+                    document.getElementById('cw_resultado_link').style.display = 'block';
+                    swal(res.email_sent ? 'Enlace enviado' : 'Enlace generado', res.message, 'success');
+                } else {
+                    swal('Configura Wompi', res.message, 'warning');
+                }
+            })
+            .catch(() => swal('Error', 'No se pudo generar el enlace Wompi.', 'error'))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            });
+        });
+
+        document.getElementById('btnCopiarLinkWompi').addEventListener('click', function() {
+            const val = document.getElementById('cw_link_input').value;
+            navigator.clipboard.writeText(val).then(() => swal('Copiado', 'Enlace de pago copiado.', 'success'));
+        });
+
+        $('#frmAbono').submit(function(e) {
+            e.preventDefault();
             let reservaId = $('#clienteConDeuda').val();
             let valorAbono = parseFloat($('#valorAbono').val());
             let deuda = parseFloat($('#clienteConDeuda option:selected').data('deuda'));
 
-            // Validar que el abono no sea mayor a la deuda
             if (valorAbono > deuda) {
                 $('#errorMensaje').show();
                 return;
@@ -156,64 +305,22 @@
                 $('#errorMensaje').hide();
             }
 
-            // Enviar los datos mediante AJAX
             $.ajax({
                 url: '<?php echo base_url('reservas/abonar'); ?>',
                 method: 'POST',
-                data: {
-                    reserva_id: reservaId,
-                    abono: valorAbono
-                },
+                data: { reserva_id: reservaId, abono: valorAbono },
                 success: function(response) {
-                    // Manejar respuesta exitosa (recarga parcial de la tabla o mensaje de éxito)
                     if (response.success) {
-                        swal({
-                            title: "Success",
-                            text: "Abono registrado correctamente",
-                            icon: "success",
-                            button: "OK",
-                        });
-                        $('#ModalAbono').modal('hide'); // Cierra el modal
-                        // Opcionalmente, recargar una tabla de datos sin recargar toda la página
-                        location.reload(); // Recarga la página
-                    }else{
-                        // Manejar respuesta de error
-                        console.log(response.error);
-                        swal({
-                            title: "Error",
-                            text: "Ocurrió un error al registrar el abono",
-                            icon: "error",
-                            button: "OK",
-                        });
+                        swal({ title: "Abono registrado", text: "Abono registrado correctamente", icon: "success", button: "OK" })
+                            .then(() => location.reload());
+                    } else {
+                        swal({ title: "Error", text: "Ocurrió un error al registrar el abono", icon: "error", button: "OK" });
                     }
-
                 },
-                error: function(error) {
-                    // Manejar error
-                    swal({
-                        title: "Error",
-                        text: "Ocurrió un error al registrar el abono",
-                        icon: "error",
-                        button: "OK",
-                    });
+                error: function() {
+                    swal({ title: "Error", text: "Ocurrió un error al registrar el abono", icon: "error", button: "OK" });
                 }
             });
         });
     });
-    function abonos() {
-            let deuda = parseFloat($('#clienteConDeuda option:selected').data('deuda'));
-            document.getElementById('valorAbono').value = deuda;
-            
-        }
 </script>
-<style>
-    .dataTable-container {
-        margin-top: 20px;
-    }
-
-    @media (max-width: 768px) {
-        .dataTable-container {
-            overflow-x: auto;
-        }
-    }
-</style>

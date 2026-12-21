@@ -98,7 +98,12 @@ foreach ($reservas as $r) {
                     ?>
                         <tr>
                             <td class="text-center fw-semibold"><?= (int) $reserva['id'] ?></td>
-                            <td><?= esc($nombreCompleto) ?></td>
+                            <td>
+                                <div class="fw-semibold"><?= esc($nombreCompleto) ?></div>
+                                <?php if (!empty($reserva['cedula'])): ?>
+                                    <small class="text-muted">CC: <?= esc($reserva['cedula']) ?></small>
+                                <?php endif; ?>
+                            </td>
                             <td>
                                 <div><i class="fas fa-phone-alt text-muted me-1"></i><?= esc($reserva['telefono']) ?></div>
                                 <small class="text-muted"><i class="fas fa-envelope me-1"></i><?= esc($reserva['correo'] ?? '') ?></small>
@@ -129,6 +134,11 @@ foreach ($reservas as $r) {
                                 </select>
                             </td>
                             <td class="text-center text-nowrap">
+                                <button type="button" class="btn btn-info btn-sm text-white"
+                                    onclick="convertirAFactura(<?= (int) $reserva['id'] ?>, '<?= esc($nombreCompleto, 'js') ?>', '<?= esc($reserva['cedula'] ?? '', 'js') ?>')"
+                                    title="Crear Cliente y Factura de Reserva">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </button>
                                 <button type="button" class="btn btn-primary btn-sm"
                                     onclick="abrirModalEstadoReserva(this.closest('tr').querySelector('select'))"
                                     title="Enviar correo / cotización">
@@ -258,6 +268,41 @@ foreach ($reservas as $r) {
             asunto: 'Actualización de tu reserva — Brisa & Destino',
             mensaje: (d) => `Hola ${d.nombre},\n\nTe informamos que tu solicitud de reserva para "${d.destino}" ha sido marcada como Cancelada. Si deseas reprogramar o explorar otros destinos, estaremos encantados de ayudarte.`
         }
+    };
+
+    window.convertirAFactura = function(reservaId, nombre, cedulaActual) {
+        swal({
+            title: 'Crear Cliente y Factura',
+            text: 'Cliente: ' + nombre + (cedulaActual ? ' (Cédula: ' + cedulaActual + ')' : '\nIngresa la cédula del cliente (si no la registró en la solicitud):'),
+            content: cedulaActual ? undefined : {
+                element: 'input',
+                attributes: {
+                    placeholder: 'Número de cédula del cliente',
+                    type: 'text',
+                },
+            },
+            buttons: ['Cancelar', 'Crear Factura'],
+        }).then((val) => {
+            if (val === null || val === false) return;
+            const cedulaFinal = cedulaActual || (typeof val === 'string' ? val.trim() : '');
+            const fd = new FormData();
+            fd.append('cedula', cedulaFinal);
+            fetch('<?= base_url('reservas/convertir-factura/') ?>' + reservaId, {
+                method: 'POST',
+                body: fd
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.ok) {
+                    swal('¡Factura creada!', res.message, 'success').then(() => {
+                        window.location.href = res.redirect_url;
+                    });
+                } else {
+                    swal('Error', res.message || 'No se pudo crear la factura.', 'error');
+                }
+            })
+            .catch(() => swal('Error', 'No se pudo conectar con el servidor.', 'error'));
+        });
     };
 
     window.abrirModalEstadoReserva = function(selectEl) {

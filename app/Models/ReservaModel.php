@@ -13,7 +13,28 @@ class ReservaModel extends Model
     protected $returnType     = 'array';
     protected $useSoftDeletes = false;
 
-    protected $allowedFields = ['nombre', 'apellidos', 'telefono', 'correo', 'destino', 'estado'];
+    protected $allowedFields = ['nombre', 'apellidos', 'cedula', 'telefono', 'correo', 'destino', 'estado'];
+
+    public function asegurarColumnas(): void
+    {
+        try {
+            $db = \Config\Database::connect();
+            $c = $db->query("SHOW COLUMNS FROM `reservas` LIKE 'cedula'")->getResultArray();
+            if (empty($c)) {
+                $db->query("ALTER TABLE `reservas` ADD COLUMN `cedula` VARCHAR(25) NULL AFTER `apellidos`");
+            }
+            $t = $db->query("SHOW COLUMNS FROM `reservas` LIKE 'telefono'")->getRowArray();
+            if ($t && stripos((string) ($t['Type'] ?? ''), 'varchar') === false) {
+                $db->query("ALTER TABLE `reservas` MODIFY `telefono` VARCHAR(25) NOT NULL");
+            }
+            $cc = $db->query("SHOW COLUMNS FROM `clientes` LIKE 'cedula'")->getRowArray();
+            if ($cc && stripos((string) ($cc['Type'] ?? ''), 'varchar') === false) {
+                $db->query("ALTER TABLE `clientes` MODIFY `cedula` VARCHAR(25) NOT NULL");
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Error asegurando columnas de reservas/clientes: ' . $e->getMessage());
+        }
+    }
 
     public function getReservasWithDestino()
     {

@@ -423,6 +423,9 @@ $destinoModel = new DestinoModel();; ?>
                                 <input type="text" name="apellidos" class="form-control p-4" placeholder="Apellidos" required="required" />
                             </div>
                             <div class="form-group">
+                                <input type="text" name="cedula" class="form-control p-4" placeholder="Cédula / Documento" minlength="6" maxlength="15" pattern="\d{6,15}" required="required" />
+                            </div>
+                            <div class="form-group">
                                 <input type="text" name="telefono" class="form-control p-4" placeholder="Teléfono" required="required" />
                             </div>
                             <div class="form-group">

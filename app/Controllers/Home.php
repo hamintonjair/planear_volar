@@ -44,6 +44,7 @@ class Home extends BaseController
     }
     public function reservar()
     {
+        $this->reservar->asegurarColumnas();
         $data = $this->request->getPost();
 
         $result = $this->reservar->insert($data);

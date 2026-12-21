@@ -40,6 +40,10 @@
                                 <div class="sb-nav-link-icon"><i class="fas fa-envelope-open-text"></i></div>
                                 Correo Electrónico
                             </a>
+                            <a class="nav-link" href="<?php echo base_url(); ?>pagos/wompi">
+                                <div class="sb-nav-link-icon"><i class="fas fa-credit-card"></i></div>
+                                Pasarela Wompi
+                            </a>
                             <a class="nav-link" href="<?php echo base_url(); ?>usuarios">
                                 <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
                                 Usuarios

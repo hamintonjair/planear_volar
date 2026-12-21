@@ -9,6 +9,7 @@ use App\Models\DetallespermisosModel;
 use App\Models\GuiaModel;
 use Dompdf\Dompdf;
 use App\Models\ConfiguracionModel;
+use App\Models\WompiModel;
 
 
 class AdminReservaTuristica extends BaseController
@@ -53,28 +54,35 @@ class AdminReservaTuristica extends BaseController
     // listar
     public function listar()
     {
+        $session = session();
+        if (!$session->get('activo')) {
+            return redirect()->to(base_url('login'));
+        }
 
-        $reservas = $this->reservarModel->findAll();
+        $wompiModel = new WompiModel();
+        $pagosMap = $wompiModel->listarPagosPorReservas();
+        $reservas = $this->reservarModel->orderBy('id', 'DESC')->findAll();
 
         foreach ($reservas as &$reserva) {
-            $reserva['cliente_nombre'] = $this->clienteModel->find($reserva['cliente_id'])['nombre'];
-            $reserva['paquete_nombre'] = $this->paqueteModel->find($reserva['paquete_id'])['nombre_paquete'];
+            $cli = $this->clienteModel->find($reserva['cliente_id']);
+            $paq = $this->paqueteModel->find($reserva['paquete_id']);
+            $reserva['cliente_nombre'] = $cli ? trim(($cli['nombre'] ?? '') . ' ' . ($cli['apellidos'] ?? '')) : 'Cliente eliminado';
+            $reserva['cliente_correo'] = $cli['correo'] ?? '';
+            $reserva['paquete_nombre'] = $paq ? ($paq['nombre_paquete'] ?? 'Sin paquete') : 'Paquete eliminado';
             if (!empty($reserva['guia_id'])) {
-                $reserva['guia_nombre'] = $this->guiaModel->find($reserva['guia_id'])['nombre'];
+                $guia = $this->guiaModel->find($reserva['guia_id']);
+                $reserva['guia_nombre'] = $guia ? $guia['nombre'] : 'Sin Guía';
             } else {
                 $reserva['guia_nombre'] = 'Sin Guía';
             }
+            $reserva['pago_wompi'] = $pagosMap[(int) $reserva['id']] ?? null;
         }
 
-        // return view('reservas/index', ['reservas' => $reservas]);
-
-        $session = session();
-        $userId = $session->get('idUsuario'); // Obtener el ID del usuario desde la sesión
-
+        $userId = $session->get('idUsuario');
         $permissions = $this->permisos->where('id_usuarios', $userId)->findAll();
-
         $data['permissions'] = array_column($permissions, 'id_permisos');
-        if (in_array(5, $data['permissions'])) {
+
+        if (in_array(5, $data['permissions']) || strtolower((string) $session->get('rol')) === 'administrador') {
             echo view('layout/admin/head');
             echo view('layout/admin/nabvar');
             echo view('layout/admin/aside');
