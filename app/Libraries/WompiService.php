@@ -144,6 +144,29 @@ class WompiService
                     'estado' => 'Reservado',
                 ]);
                 $this->wompiModel->actualizarPago((int) $pago['id'], ['aplicado_a_reserva' => 1]);
+
+                // Enviar correo oficial de confirmación de pago desde Brisa & Destino
+                $correoDestino = trim((string) ($pago['correo_cliente'] ?? ''));
+                if ($correoDestino !== '') {
+                    try {
+                        $saldoRestante = max(0, (float) $reserva['costo'] - $nuevoAbono);
+                        $htmlConf = '<p>¡Hemos recibido tu pago correctamente en <strong>Brisa &amp; Destino</strong>!</p>'
+                            . '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px;margin:16px 0;">'
+                            . '<div><strong>Reserva #:</strong> ' . (int) $reserva['id'] . '</div>'
+                            . '<div><strong>Referencia:</strong> <code>' . htmlspecialchars($referencia, ENT_QUOTES, 'UTF-8') . '</code></div>'
+                            . '<div><strong>ID Transacción Wompi:</strong> <code>' . htmlspecialchars($txId, ENT_QUOTES, 'UTF-8') . '</code></div>'
+                            . '<div><strong>Método de pago:</strong> ' . htmlspecialchars($metodo, ENT_QUOTES, 'UTF-8') . '</div>'
+                            . '<div><strong>Valor depositado:</strong> <strong style="color:#15803d;">$' . number_format($montoAcreditar, 0, ',', '.') . ' COP</strong></div>'
+                            . '<div><strong>Total abonado:</strong> $' . number_format($nuevoAbono, 0, ',', '.') . ' COP</div>'
+                            . '<div><strong>Saldo pendiente:</strong> ' . ($saldoRestante > 0 ? '$' . number_format($saldoRestante, 0, ',', '.') . ' COP' : '<strong style="color:#15803d;">Pagado 100%</strong>') . '</div>'
+                            . '</div>'
+                            . '<p>Gracias por confiar en <strong>Brisa &amp; Destino</strong>. Muy pronto te contactaremos con los detalles finales de tu viaje.</p>';
+                        $notif = new NotificacionService();
+                        $notif->enviarCorreo($correoDestino, 'Confirmación de pago aprobado — Reserva #' . (int) $reserva['id'] . ' | Brisa & Destino', $htmlConf);
+                    } catch (\Throwable $e) {
+                        log_message('error', 'Error enviando correo de confirmación Wompi: ' . $e->getMessage());
+                    }
+                }
             }
         }
 
