@@ -38,9 +38,9 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="mb-3 mb-md-0">
-                                <label for="desde" style="font-size: 12px;">Desde <font color="red">*</font></label>
-                                <select class="custom-select px-4" id="desde" style="height: 47px;">
-                                    <option selected>Selecciona ciudad</option>
+                                <label for="desde" style="font-size: 12px;font-weight:600;">Desde <font color="red">*</font></label>
+                                <select class="custom-select px-3" id="desde" style="height: 47px;">
+                                    <option selected>Ciudad origen</option>
                                     <option value="armenia">Armenia</option>
                                     <option value="barranquilla">Barranquilla</option>
                                     <option value="bogota">Bogotá</option>
@@ -65,9 +65,9 @@
 
                         <div class="col-md-3">
                             <div class="mb-3 mb-md-0">
-                                <label for="hacia" style="font-size: 12px;">Hacía <font color="red">*</font></label>
-                                <select class="custom-select px-4" id="hacia" style="height: 47px;">
-                                    <option selected>Selecciona ciudad</option>
+                                <label for="hacia" style="font-size: 12px;font-weight:600;">Hacia <font color="red">*</font></label>
+                                <select class="custom-select px-3" id="hacia" style="height: 47px;">
+                                    <option selected>Ciudad destino</option>
                                     <option value="armenia">Armenia</option>
                                     <option value="barranquilla">Barranquilla</option>
                                     <option value="bogota">Bogotá</option>
@@ -91,25 +91,25 @@
                         </div>
                         <div class="col-md-2">
                             <div class="mb-3 mb-md-0">
-                                <label for="fecha_ida" style="font-size: 12px;">Fecha de ida <font color="red">*</font>
+                                <label for="fecha_ida" style="font-size: 12px;font-weight:600;">Fecha ida <font color="red">*</font>
                                 </label>
-                                <input type="text" class="form-control p-4" id="fecha_ida" placeholder="Fecha de ida" />
+                                <input type="text" class="form-control px-3" id="fecha_ida" placeholder="Fecha ida" style="height: 47px;" />
                             </div>
                         </div>
                         <div class="col-md-2" id="fecha_regreso_container">
                             <div class="mb-3 mb-md-0">
-                                <label for="fecha_regreso" style="font-size: 12px;">Fecha de regreso <font color="red">*
+                                <label for="fecha_regreso" style="font-size: 12px;font-weight:600;">Fecha regreso <font color="red">*
                                     </font></label>
-                                <input type="text" class="form-control p-4" id="fecha_regreso"
-                                    placeholder="Fecha de regreso" />
+                                <input type="text" class="form-control px-3" id="fecha_regreso"
+                                    placeholder="Fecha regreso" style="height: 47px;" />
                             </div>
                         </div>
                         <div class="col-md-2">
                             <div class="mb-3 mb-md-0">
-                                <label for="cantidad_pasajeros" style="font-size: 12px;">Personas <font color="red">*
+                                <label for="cantidad_pasajeros" style="font-size: 12px;font-weight:600;">Personas <font color="red">*
                                     </font></label>
-                                <input type="number" class="form-control p-4" id="cantidad_pasajeros"
-                                    placeholder="Cantidad de pasajeros" min="1" oninput="validarNumero(this)" />
+                                <input type="number" class="form-control px-3" id="cantidad_pasajeros"
+                                    placeholder="Ej: 2" min="1" style="height: 47px;" oninput="validarNumero(this)" />
                                 <div id="mensaje_error" style="color: red; display: none;">Por favor, ingresa un número
                                     positivo.</div>
                             </div>

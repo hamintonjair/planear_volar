@@ -23,6 +23,7 @@
         </div>
 
         <div class="container-fluid px-4 dataTable-container mb-5">
+            <div class="table-responsive">
             <table class="table table-striped table-bordered align-middle" style="width:100%" id="TableReservaTuristica">
                 <thead class="thead-dark">
                     <tr>
@@ -91,7 +92,8 @@
                                     <span class="badge bg-danger"><?= esc($reserva['estado']); ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-nowrap">
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
                                 <a href="<?= base_url('reservas/generarFactura/' . $reserva['id']); ?>" class="btn btn-danger btn-sm" target="_blank" title="Ver / Descargar Factura PDF">
                                     <i class="fas fa-file-pdf"></i>
                                 </a>
@@ -130,11 +132,13 @@
                                         <i class="fas fa-redo"></i>
                                     </a>
                                 <?php endif; ?>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            </div>
         </div>
     </main>
 

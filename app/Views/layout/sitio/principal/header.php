@@ -27,8 +27,8 @@
     <link href="<?php echo base_url(); ?>assets/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
 
     <!-- Customized Bootstrap Stylesheet -->
-    <link href="<?php echo base_url(); ?>assets/css/style.css?v=20261220" rel="stylesheet">
-    <link href="<?php echo base_url(); ?>assets/css/styleP.css?v=20261220" rel="stylesheet">
+    <link href="<?php echo base_url(); ?>assets/css/style.css?v=20261221" rel="stylesheet">
+    <link href="<?php echo base_url(); ?>assets/css/styleP.css?v=20261221" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <style>
         .navbar-light .navbar-nav .nav-link.active {

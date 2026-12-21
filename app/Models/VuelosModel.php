@@ -66,6 +66,6 @@ class VuelosModel extends Model
         if (!empty($vuelo['nombre']) && file_exists(FCPATH . 'uploads/' . $vuelo['nombre'])) {
             return base_url('uploads/' . $vuelo['nombre']);
         }
-        return base_url('assets/img/carousel-1.jpg');
+        return base_url('assets/img/carousel-2.jpg');
     }
 }

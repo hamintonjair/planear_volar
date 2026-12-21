@@ -45,7 +45,7 @@ class Paquete extends BaseController
                 'personas' => (string) ($p['cant_personas'] ?? ''),
                 'costo' => (float) ($p['costo'] ?? 0),
                 'descripcion' => (string) ($p['descripcion'] ?? ''),
-                'foto' => !empty($p['foto']) ? PaqueteFotoModel::resolverUrlFoto($p['foto']) : base_url('assets/img/carousel-1.jpg'),
+                'foto' => !empty($p['foto']) ? PaqueteFotoModel::resolverUrlFoto($p['foto']) : base_url('assets/img/carousel-2.jpg'),
             ];
         }
         $data['paquetesInfo'] = $paquetesInfo;

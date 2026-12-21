@@ -110,7 +110,7 @@
                                    <input type="email" name="correo" class="form-control p-4" placeholder="Correo Electrónico" required="required" />
                                </div>
                                <div class="form-group">
-                                   <select name="destino" id="destinoReserva" class="custom-select px-4" style="height: 47px;" required>
+                                   <select name="destino" id="destinoReserva" class="custom-select px-3" style="height: 47px;" required>
                                        <option value="" <?php echo empty($paqueteSeleccionadoId) ? 'selected' : ''; ?>>Selecciona un paquete / destino</option>
                                        <?php foreach ($paquetes as $paquete) : ?>
                                            <option value="<?php echo $paquete['id']; ?>" <?php echo ((int) ($paqueteSeleccionadoId ?? 0) === (int) $paquete['id']) ? 'selected' : ''; ?>>
