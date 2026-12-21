@@ -21,7 +21,7 @@
         <script src="<?php echo base_url(); ?>assets/js/admin/function_clientes.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_reserva.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_mensajes.js"></script>
-        <script src="<?php echo base_url(); ?>assets/js/admin/function_reservar_hotel.js"></script>
+        <script src="<?php echo base_url(); ?>assets/js/admin/function_reservar_hotel.js?v=20261220"></script>
         <script src="<?php echo base_url(); ?>assets/js/admin/function_oferta.js"></script>
 
 

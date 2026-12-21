@@ -4,6 +4,11 @@ namespace App\Libraries;
 
 use App\Models\WompiModel;
 use App\Models\ReservaTuristicaModel;
+use App\Models\ClientesModel;
+use App\Models\PaqueteModel;
+use App\Models\GuiaModel;
+use App\Models\ConfiguracionModel;
+use Dompdf\Dompdf;
 
 class WompiService
 {
@@ -145,11 +150,22 @@ class WompiService
                 ]);
                 $this->wompiModel->actualizarPago((int) $pago['id'], ['aplicado_a_reserva' => 1]);
 
-                // Enviar correo oficial de confirmación de pago desde Brisa & Destino
+                // Registrar en el historial de pagos de la reserva
+                $saldoRestante = max(0, (float) $reserva['costo'] - $nuevoAbono);
+                $tipoHist = ($saldoRestante <= 0) ? ((float) $reserva['abono'] > 0 ? 'saldo' : 'contado') : 'abono';
+                $this->wompiModel->registrarPagoHistorial(
+                    (int) $reserva['id'],
+                    $montoAcreditar,
+                    $tipoHist,
+                    'Wompi (' . $metodo . ')',
+                    $referencia,
+                    'Tx Wompi: ' . $txId
+                );
+
+                // Enviar correo oficial de confirmación de pago + Factura PDF adjunta desde Brisa & Destino
                 $correoDestino = trim((string) ($pago['correo_cliente'] ?? ''));
                 if ($correoDestino !== '') {
                     try {
-                        $saldoRestante = max(0, (float) $reserva['costo'] - $nuevoAbono);
                         $htmlConf = '<p>¡Hemos recibido tu pago correctamente en <strong>Brisa &amp; Destino</strong>!</p>'
                             . '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px;margin:16px 0;">'
                             . '<div><strong>Reserva #:</strong> ' . (int) $reserva['id'] . '</div>'
@@ -160,9 +176,21 @@ class WompiService
                             . '<div><strong>Total abonado:</strong> $' . number_format($nuevoAbono, 0, ',', '.') . ' COP</div>'
                             . '<div><strong>Saldo pendiente:</strong> ' . ($saldoRestante > 0 ? '$' . number_format($saldoRestante, 0, ',', '.') . ' COP' : '<strong style="color:#15803d;">Pagado 100%</strong>') . '</div>'
                             . '</div>'
-                            . '<p>Gracias por confiar en <strong>Brisa &amp; Destino</strong>. Muy pronto te contactaremos con los detalles finales de tu viaje.</p>';
+                            . '<p>Adjunto encontrarás tu <strong>Factura PDF actualizada</strong> con el detalle de este pago.</p>'
+                            . '<p>Gracias por confiar en <strong>Brisa &amp; Destino</strong>.</p>';
+
+                        $attachments = [];
+                        $pdfBytes = $this->generarPdfFacturaBytes((int) $reserva['id']);
+                        if ($pdfBytes !== null) {
+                            $attachments[] = [
+                                'name' => 'factura_reserva_' . (int) $reserva['id'] . '.pdf',
+                                'content' => $pdfBytes,
+                                'mime' => 'application/pdf',
+                            ];
+                        }
+
                         $notif = new NotificacionService();
-                        $notif->enviarCorreo($correoDestino, 'Confirmación de pago aprobado — Reserva #' . (int) $reserva['id'] . ' | Brisa & Destino', $htmlConf);
+                        $notif->enviarCorreo($correoDestino, 'Confirmación de pago y Factura — Reserva #' . (int) $reserva['id'] . ' | Brisa & Destino', $htmlConf, null, true, $attachments);
                     } catch (\Throwable $e) {
                         log_message('error', 'Error enviando correo de confirmación Wompi: ' . $e->getMessage());
                     }
@@ -177,5 +205,49 @@ class WompiService
             'wompi_tx_id' => $txId,
             'reserva_turistica_id' => (int) $pago['reserva_turistica_id'],
         ];
+    }
+
+    /**
+     * Genera los bytes de la factura PDF actualizada para adjuntar en correos automáticos.
+     */
+    public function generarPdfFacturaBytes(int $reservaId): ?string
+    {
+        try {
+            $reservaModel = new ReservaTuristicaModel();
+            $reserva = $reservaModel->find($reservaId);
+            if (!$reserva) {
+                return null;
+            }
+            $empresaModel = new ConfiguracionModel();
+            $clienteModel = new ClientesModel();
+            $paqueteModel = new PaqueteModel();
+            $guiaModel = new GuiaModel();
+
+            $reserva['empresa'] = $empresaModel->find();
+            $reserva['cliente'] = $clienteModel->find($reserva['cliente_id']);
+            $reserva['paquete'] = $paqueteModel->find($reserva['paquete_id']);
+            $reserva['state'] = $reserva['estado'];
+            $reserva['pago_wompi'] = $this->wompiModel->obtenerUltimoPagoReserva($reservaId);
+            $reserva['historial_pagos'] = $this->wompiModel->listarHistorialPagosReserva($reservaId);
+
+            if (!empty($reserva['guia_id'])) {
+                $reserva['guia'] = $guiaModel->find($reserva['guia_id']);
+            } else {
+                $reserva['guia_nombre'] = 'Sin Guía';
+            }
+
+            $html = view('layout/reservas/reservar/factura', ['reserva' => $reserva]);
+            $dompdf = new Dompdf();
+            $options = $dompdf->getOptions();
+            $options->set('isRemoteEnabled', true);
+            $dompdf->setOptions($options);
+            $dompdf->loadHtml($html);
+            $dompdf->setPaper('A4', 'portrait');
+            $dompdf->render();
+            return $dompdf->output();
+        } catch (\Throwable $e) {
+            log_message('error', 'Error generando PDF factura en WompiService: ' . $e->getMessage());
+            return null;
+        }
     }
 }

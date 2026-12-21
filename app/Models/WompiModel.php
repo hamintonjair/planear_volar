@@ -53,6 +53,21 @@ class WompiModel extends Model
                 KEY `idx_pagos_wompi_reserva` (`reserva_turistica_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
         ");
+
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `pagos_reservas` (
+                `id` INT(11) NOT NULL AUTO_INCREMENT,
+                `reserva_turistica_id` INT(11) NOT NULL,
+                `monto` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+                `tipo` VARCHAR(30) NOT NULL DEFAULT 'abono',
+                `canal` VARCHAR(40) NOT NULL DEFAULT 'efectivo',
+                `referencia` VARCHAR(120) NULL,
+                `nota` VARCHAR(255) NULL,
+                `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                KEY `idx_pagos_res_reserva` (`reserva_turistica_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+        ");
     }
 
     private function obtenerClaveCifrado(): string
@@ -221,5 +236,28 @@ class WompiModel extends Model
     public function actualizarPago(int $pagoId, array $data): bool
     {
         return (bool) $this->db->table('pagos_wompi')->where('id', $pagoId)->update($data);
+    }
+
+    public function registrarPagoHistorial(int $reservaId, float $monto, string $tipo = 'abono', string $canal = 'efectivo', ?string $referencia = null, ?string $nota = null): int
+    {
+        $ref = $referencia ?: ('REC-RES-' . $reservaId . '-' . time() . '-' . random_int(10, 99));
+        $this->db->table('pagos_reservas')->insert([
+            'reserva_turistica_id' => $reservaId,
+            'monto' => $monto,
+            'tipo' => $tipo,
+            'canal' => $canal,
+            'referencia' => $ref,
+            'nota' => $nota,
+        ]);
+        return (int) $this->db->insertID();
+    }
+
+    public function listarHistorialPagosReserva(int $reservaId): array
+    {
+        return $this->db->table('pagos_reservas')
+            ->where('reserva_turistica_id', $reservaId)
+            ->orderBy('id', 'ASC')
+            ->get()
+            ->getResultArray();
     }
 }

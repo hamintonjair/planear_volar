@@ -1,182 +1,229 @@
 <div id="layoutSidenav_content">
     <main>
-        <div class="container-fluid px-4" style="background-color: #0B4F6C; height: auto;">
-            <div class="content-container py-3">
-                <h1 style="color: white;">Reservar paquete</h1>
-                <h6 style="color: white;">Administración de reservación</h6>
+        <div class="container-fluid px-4 pv-admin-banner">
+            <div class="content-container py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h1 class="text-white mb-1"><i class="fas fa-calendar-plus me-2"></i>Crear Reserva Presencial / Telefónica</h1>
+                    <h6 class="text-white-50 mb-0">Registra la reserva de contado o con abono, recibe el pago en oficina o envía el enlace de pago Wompi al correo</h6>
+                </div>
+                <div>
+                    <a class="btn btn-light fw-semibold" href="<?= base_url('reservas/hotel') ?>">
+                        <i class="fas fa-arrow-left me-1"></i> Volver a Facturar Reservas
+                    </a>
+                </div>
             </div>
         </div>
-        <div class="container-fluid px-4 mt-4">
-            <div class="d-flex justify-content-start mb-3">
-                <a class="btn btn-primary" href="<?php echo base_url() ?>reservas/hotel" role="button">Volver</a>
-            </div>
-        </div>
-        <br><br>
-        <div class="container-fluid px-4 dataTable-container">
-            <label for="">Todos los campos con (<font color="red">*</font>) son obligatorios.</label>
 
+        <div class="container-fluid px-4 mt-4 mb-5">
             <form id="crearReservaForm">
-                <input type="hidden" id="valor" name="valor">
-                <div class="form-group">
-                    <label for="cliente_id">Cliente(<font color="red">*</font>)</label>
-                    <select class="form-control" id="cliente_id" name="cliente_id" required>
-                        <option value="0">Seleccionar..</option>
-                        <?php foreach ($clientes as $cliente) : ?>
-                        <option value="<?= $cliente['id']; ?>"><?= $cliente['nombre']; ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="paquete_id">Nombre de paquete(<font color="red">*</font>)</label>
-                    <select class="form-control" id="paquete_id" name="paquete_id" required>
-                        <option value="0">Seleccionar..</option>
-                        <?php foreach ($paquetes as $paquete) : ?>
-                        <option value="<?= $paquete['id']; ?>"><?= $paquete['nombre_paquete']; ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="descripcion">Descripción del paquete</label>
-                    <textarea name='descripcion' id='descripcion' class='form-control' rows='15'
-                        placeholder='Descripción'></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="guia_id">Guía(<font color="red">*</font>)</label>
-                    <select class="form-control" id="guia_id" name="guia_id" required>
-                        <option value="0">Seleccionar..</option>
-                        <option value="Sin Guia">Sin Guía</option>
-                        <?php foreach ($guias as $guia) : ?>
-                        <option value="<?= $guia['id']; ?>"><?= $guia['nombre']; ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="fecha_reserva">Fecha de Reserva(<font color="red">*</font>)</label>
-                    <input type="date" class="form-control" id="fecha_reserva" name="fecha_reserva" required>
-                </div>
+                <input type="hidden" id="valor" name="valor" value="0">
 
-                <div class="form-group">
-                    <label for="costo">Costo(<font color="red">*</font>)</label>
-                    <input type="text" class="form-control" id="costo" name="costo" disabled>
-                </div>
+                <div class="row g-4">
+                    <!-- Columna izquierda: Datos de la reserva -->
+                    <div class="col-lg-7">
+                        <div class="card border-0 shadow-sm" style="border-radius:14px;">
+                            <div class="card-header bg-white py-3 border-bottom">
+                                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-suitcase-rolling me-2 text-primary"></i>Datos de la Reserva</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <p class="small text-muted mb-3">Todos los campos marcados con (<span class="text-danger">*</span>) son obligatorios.</p>
 
-                <div class="form-group">
-                    <label for="tipo_pago">Tipo de pago(<font color="red">*</font>)</label>
-                    <select class="form-control" id="tipo_pago" name="tipo_pago" required
-                        onchange="handlePaymentType()">
-                        <option value="0">Seleccionar..</option>
-                        <option value="contado">Contado</option>
-                        <option value="abono">Abono</option>
-                    </select>
-                </div>
+                                <div class="mb-3">
+                                    <label for="cliente_id" class="form-label fw-semibold">Cliente <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="cliente_id" name="cliente_id" required>
+                                        <option value="0">Seleccionar cliente...</option>
+                                        <?php foreach ($clientes as $cliente) : ?>
+                                            <option value="<?= (int) $cliente['id']; ?>">
+                                                <?= esc(trim(($cliente['nombre'] ?? '') . ' ' . ($cliente['apellidos'] ?? ''))); ?>
+                                                <?= !empty($cliente['cedula']) ? ' — CC ' . esc($cliente['cedula']) : ''; ?>
+                                                <?= !empty($cliente['correo']) ? ' (' . esc($cliente['correo']) . ')' : ''; ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
 
-                <!-- Input para el abono que estará oculto inicialmente -->
-                <div class="form-group" id="abono_container" style="display: none;">
-                    <label for="abono">Abono(<font color="red">*</font>)</label>
-                    <input type="number" class="form-control" id="abono" name="abono"
-                        placeholder="Ingrese el valor del abono">
-                </div>
+                                <div class="mb-3">
+                                    <label for="paquete_id" class="form-label fw-semibold">Paquete Turístico <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="paquete_id" name="paquete_id" required>
+                                        <option value="0">Seleccionar paquete...</option>
+                                        <?php foreach ($paquetes as $paquete) : ?>
+                                            <option value="<?= (int) $paquete['id']; ?>" data-costo="<?= (float) ($paquete['costo'] ?? 0); ?>">
+                                                <?= esc($paquete['nombre_paquete']); ?> — $<?= number_format((float) ($paquete['costo'] ?? 0), 0, ',', '.'); ?> COP
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
 
-                <button type="submit" class="btn btn-success">Registrar Reserva</button>
+                                <div class="mb-3">
+                                    <label for="descripcion" class="form-label fw-semibold">Descripción del paquete</label>
+                                    <textarea name="descripcion" id="descripcion" class="form-control bg-light" rows="4" placeholder="Al seleccionar un paquete aparecerá su descripción..." readonly></textarea>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="guia_id" class="form-label fw-semibold">Guía Turístico</label>
+                                        <select class="form-control" id="guia_id" name="guia_id">
+                                            <option value="0">Sin Guía</option>
+                                            <?php foreach ($guias as $guia) : ?>
+                                                <option value="<?= (int) $guia['id']; ?>"><?= esc($guia['nombre']); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="fecha_reserva" class="form-label fw-semibold">Fecha de Reserva <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" id="fecha_reserva" name="fecha_reserva" value="<?= date('Y-m-d'); ?>" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna derecha: Pago, Abono y Modalidad de Cobro -->
+                    <div class="col-lg-5">
+                        <div class="card border-0 shadow-sm" style="border-radius:14px;">
+                            <div class="card-header bg-white py-3 border-bottom">
+                                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-cash-register me-2 text-success"></i>Pago y Facturación</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="mb-3">
+                                    <label for="costo" class="form-label fw-semibold">Costo Total del Paquete (COP)</label>
+                                    <input type="text" class="form-control form-control-lg fw-bold text-primary bg-light" id="costo" name="costo" placeholder="$0" readonly>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="tipo_pago" class="form-label fw-semibold">Tipo de pago <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="tipo_pago" name="tipo_pago" required onchange="actualizarResumenReserva()">
+                                        <option value="">Seleccionar...</option>
+                                        <option value="contado">Contado (Pago del 100%)</option>
+                                        <option value="abono">Abono (Pago parcial y saldo pendiente)</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3" id="abono_container" style="display: none;">
+                                    <label for="abono" class="form-label fw-semibold">Valor del abono inicial (COP) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="abono" name="abono" min="1500" step="100" placeholder="Ej: 500000" oninput="actualizarResumenReserva()">
+                                    <small class="text-muted">El valor restante quedará como saldo pendiente para futuros abonos o pago final.</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">¿Cómo realizará el pago el cliente? <span class="text-danger">*</span></label>
+                                    <div class="d-grid gap-2">
+                                        <label class="border rounded-3 p-3 d-flex align-items-start gap-2" style="cursor:pointer;background:#f0f9ff;border-color:#bae6fd !important;">
+                                            <input class="form-check-input mt-1" type="radio" name="modalidad_cobro" id="mod_wompi" value="wompi" <?= !empty($wompi_activo) ? 'checked' : ''; ?> onchange="toggleModalidadCobro()">
+                                            <div>
+                                                <div class="fw-bold text-primary"><i class="fas fa-credit-card me-1"></i> Enviar link de pago Wompi al correo</div>
+                                                <div class="small text-muted">Ideal si el cliente llamó o quiere pagar en línea. Se genera el link por el valor exacto (contado o abono) y al pagar recibe su factura PDF.</div>
+                                            </div>
+                                        </label>
+                                        <label class="border rounded-3 p-3 d-flex align-items-start gap-2" style="cursor:pointer;background:#f8fafc;">
+                                            <input class="form-check-input mt-1" type="radio" name="modalidad_cobro" id="mod_presencial" value="presencial" <?= empty($wompi_activo) ? 'checked' : ''; ?> onchange="toggleModalidadCobro()">
+                                            <div>
+                                                <div class="fw-bold text-success"><i class="fas fa-hand-holding-usd me-1"></i> Pago recibido ahora en oficina (Presencial)</div>
+                                                <div class="small text-muted">Acredita el pago de inmediato (Efectivo, Transferencia o Datáfono) y genera la factura PDF.</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div id="bloque_presencial" style="display: <?= empty($wompi_activo) ? 'block' : 'none'; ?>;">
+                                    <div class="mb-3">
+                                        <label for="metodo_presencial" class="form-label fw-semibold">Medio de pago recibido</label>
+                                        <select class="form-control" id="metodo_presencial" name="metodo_presencial">
+                                            <option value="Efectivo">Efectivo en oficina</option>
+                                            <option value="Transferencia Bancaria">Transferencia Bancaria / Nequi / Daviplata</option>
+                                            <option value="Datáfono / Tarjeta">Datáfono / Tarjeta</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="enviar_factura" name="enviar_factura" value="1" checked>
+                                        <label class="form-check-label small" for="enviar_factura">Enviar Factura PDF al correo del cliente automáticamente</label>
+                                    </div>
+                                </div>
+
+                                <!-- Resumen en vivo -->
+                                <div class="rounded-3 p-3 mb-3" style="background:#f8fafc;border:1px solid #e2e8f0;">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span class="text-muted">Total paquete:</span>
+                                        <strong id="res_total">$0</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span class="text-muted" id="res_ahora_lbl">Valor a cobrar ahora:</span>
+                                        <strong class="text-primary" id="res_ahora">$0</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between small pt-1 border-top">
+                                        <span class="text-muted">Saldo pendiente:</span>
+                                        <strong class="text-danger" id="res_saldo">$0</strong>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold" id="btnRegistrarReserva">
+                                    <i class="fas fa-check-circle me-1"></i> Registrar Reserva
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </form>
         </div>
     </main>
 
-
-    <!-- Modal para ver factura -->
-    <div class="modal fade" id="facturaModal" tabindex="-1" aria-labelledby="facturaModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="facturaModalLabel">Factura</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body" id="facturaContent">
-                    <!-- Los detalles de la factura se cargarán aquí mediante AJAX -->
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-
     <footer class="py-4 bg-light mt-auto">
         <div class="container-fluid px-4">
             <div class="d-flex align-items-center justify-content-between small">
-                <div class="text-muted">Copyright &copy; 2026 Brisa &amp; Destino — Todos los derechos reservados</div>
+                <div class="text-muted">Copyright &copy; <?= date('Y') ?> Brisa &amp; Destino — Todos los derechos reservados</div>
                 <div>
                     <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" class="text-muted fw-semibold">Developer Jojama — Visite mi página web</a>
                 </div>
             </div>
         </div>
     </footer>
+</div>
 
+<script>
+    function fmtCop(v) {
+        return '$' + Math.round(Number(v) || 0).toLocaleString('es-CO') + ' COP';
+    }
 
-    <script>
-    function handlePaymentType() {
-        const tipoPago = document.getElementById('tipo_pago').value;
-        const abonoContainer = document.getElementById('abono_container');
-
-        if (tipoPago === 'abono') {
-            // Mostrar el campo para el abono
-            abonoContainer.style.display = 'block';
-            realizarConsultaContado('abono');
-        } else if (tipoPago === 'contado') {
-            // Ocultar el campo de abono y realizar la consulta
-            abonoContainer.style.display = 'none';
-            realizarConsultaContado('contado');
+    function toggleModalidadCobro() {
+        const esPresencial = document.getElementById('mod_presencial').checked;
+        document.getElementById('bloque_presencial').style.display = esPresencial ? 'block' : 'none';
+        const btn = document.getElementById('btnRegistrarReserva');
+        if (esPresencial) {
+            btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Registrar Reserva y Facturar';
         } else {
-            // Si no se ha seleccionado ninguna opción o "Seleccionar"
-            abonoContainer.style.display = 'none';
+            btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Crear Reserva y Enviar Link Wompi';
         }
+        actualizarResumenReserva();
     }
 
-    function realizarConsultaContado(tipo) {
-        const paqueteId = document.getElementById('paquete_id').value;
+    function actualizarResumenReserva() {
+        const total = parseFloat(document.getElementById('valor').value) || 0;
+        const tipo = document.getElementById('tipo_pago').value;
+        const abonoCont = document.getElementById('abono_container');
+        const abonoInput = document.getElementById('abono');
 
-        // Verificar que se haya seleccionado un paquete antes de hacer la consulta
-        if (paqueteId !== "0") {
-            // Aquí puedes hacer la llamada AJAX o una consulta según lo que necesites
-            // para obtener los datos relacionados con el paquete al pagar de contado.
-            fetch(`<?php echo base_url() ?>reservas/paquete_descripcion/${paqueteId}`)
-                .then(response => response.json())
-                .then(data => {
-                    // Asigna el costo al input de costo y aplica el separador de miles
-                    const costoFormateado = parseFloat(data.costo).toLocaleString('es-CO', {
-                        style: 'decimal',
-                        minimumFractionDigits: 0,
-                        maximumFractionDigits: 2
-                    });
-                    document.getElementById('costo').value = costoFormateado;
-                    document.getElementById('valor').value = data
-                        .costo; // Esto puedes mantenerlo sin formato si lo necesitas para cálculos
-                })
-                .catch(error => {
-                    swal({
-                        title: "Error",
-                        text: "Error al obtener los datos del paquete.",
-                        icon: "error",
-                        button: "OK",
-                    });
-                });
+        let ahora = 0;
+        if (tipo === 'abono') {
+            abonoCont.style.display = 'block';
+            abonoInput.required = true;
+            ahora = parseFloat(abonoInput.value) || 0;
+        } else if (tipo === 'contado') {
+            abonoCont.style.display = 'none';
+            abonoInput.required = false;
+            ahora = total;
         } else {
-            swal({
-                title: "Error",
-                text: "Por favor selecciona un paquete antes de continuar.",
-                icon: "error",
-                button: "OK",
-            });
+            abonoCont.style.display = 'none';
+            abonoInput.required = false;
+            ahora = 0;
         }
-    }
-    </script>
-    <style>
-    .dataTable-container {
-        margin-top: 20px;
+
+        const saldo = Math.max(0, total - ahora);
+        document.getElementById('res_total').textContent = fmtCop(total);
+        document.getElementById('res_ahora').textContent = fmtCop(ahora);
+        document.getElementById('res_saldo').textContent = saldo > 0 ? fmtCop(saldo) : 'Pagado 100%';
     }
 
-    @media (max-width: 768px) {
-        .dataTable-container {
-            overflow-x: auto;
-        }
-    }
-    </style>
+    document.addEventListener('DOMContentLoaded', function () {
+        toggleModalidadCobro();
+    });
+</script>

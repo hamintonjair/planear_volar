@@ -227,7 +227,36 @@ if (!empty($emp['logo']) && strpos((string) $emp['logo'], 'data:image/') === 0) 
         </tbody>
     </table>
 
-    <?php if ($pagoW && strtoupper((string) ($pagoW['estado'] ?? '')) === 'APPROVED'): ?>
+    <?php $historialPagos = $reserva['historial_pagos'] ?? []; ?>
+    <?php if (!empty($historialPagos)): ?>
+        <div style="margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:bold;color:#0B4F6C;text-transform:uppercase;margin-bottom:6px;">
+                Historial de Pagos y Abonos Realizados
+            </div>
+            <table class="items-table" style="margin-bottom:0;">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Concepto</th>
+                        <th>Medio / Canal</th>
+                        <th>Referencia</th>
+                        <th class="text-right">Monto (COP)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($historialPagos as $hp): ?>
+                        <tr>
+                            <td><?= htmlspecialchars((string) substr((string) ($hp['created_at'] ?? ''), 0, 16), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td style="text-transform:capitalize;"><?= htmlspecialchars((string) ($hp['tipo'] ?? 'abono'), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?= htmlspecialchars((string) ($hp['canal'] ?? 'Presencial'), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td style="font-size:10.5px;"><?= htmlspecialchars((string) ($hp['referencia'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="text-right"><strong>$<?= number_format((float) ($hp['monto'] ?? 0), 0, ',', '.'); ?></strong></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php elseif ($pagoW && strtoupper((string) ($pagoW['estado'] ?? '')) === 'APPROVED'): ?>
         <div class="wompi-box">
             <strong>&#10004; Pago en línea verificado vía Wompi</strong><br>
             Referencia: <strong><?= htmlspecialchars((string) ($pagoW['referencia'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong>
