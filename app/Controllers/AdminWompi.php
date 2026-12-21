@@ -67,12 +67,31 @@ class AdminWompi extends BaseController
         if (!$this->tienePermiso()) {
             return $this->response->setStatusCode(403)->setJSON(['ok' => false, 'message' => 'Sin permisos']);
         }
+
+        $publicKey = trim((string) $this->request->getPost('public_key'));
+        $privateKey = trim((string) $this->request->getPost('private_key'));
+        $eventsSecret = trim((string) $this->request->getPost('events_secret'));
+        $integritySecret = trim((string) $this->request->getPost('integrity_secret'));
+
+        if ($integritySecret !== '' && preg_match('/^(test|prod)_events_/i', $integritySecret)) {
+            return $this->response->setJSON([
+                'ok' => false,
+                'message' => 'Pegaste el Secreto de Eventos en el campo de Integridad. El Secreto de Integridad debe empezar por test_integrity_ o prod_integrity_.',
+            ]);
+        }
+        if ($eventsSecret !== '' && preg_match('/^(test|prod)_integrity_/i', $eventsSecret)) {
+            return $this->response->setJSON([
+                'ok' => false,
+                'message' => 'Pegaste el Secreto de Integridad en el campo de Eventos. El Secreto de Eventos debe empezar por test_events_ o prod_events_.',
+            ]);
+        }
+
         $ok = $this->wompiModel->guardarConfig([
             'modo' => $this->request->getPost('modo'),
-            'public_key' => $this->request->getPost('public_key'),
-            'private_key' => $this->request->getPost('private_key'),
-            'events_secret' => $this->request->getPost('events_secret'),
-            'integrity_secret' => $this->request->getPost('integrity_secret'),
+            'public_key' => $publicKey,
+            'private_key' => $privateKey,
+            'events_secret' => $eventsSecret,
+            'integrity_secret' => $integritySecret,
             'activo' => $this->request->getPost('activo') ? 1 : 0,
         ]);
 

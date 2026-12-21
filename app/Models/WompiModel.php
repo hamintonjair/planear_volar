@@ -107,20 +107,36 @@ class WompiModel extends Model
             ];
         }
 
+        $prefixOf = static function (string $val): string {
+            if ($val === '') return '';
+            $parts = explode('_', $val);
+            if (count($parts) >= 2) {
+                return $parts[0] . '_' . $parts[1] . '_****';
+            }
+            return substr($val, 0, 6) . '****';
+        };
+
+        $privDec = $this->descifrarSecreto($row['private_key_enc'] ?? '');
+        $evtDec = $this->descifrarSecreto($row['events_secret_enc'] ?? '');
+        $intDec = $this->descifrarSecreto($row['integrity_secret_enc'] ?? '');
+
         $res = [
             'id' => (int) $row['id'],
             'modo' => $row['modo'] ?: 'sandbox',
             'public_key' => (string) ($row['public_key'] ?? ''),
             'activo' => (int) ($row['activo'] ?? 0),
-            'has_private_key' => !empty($row['private_key_enc']),
-            'has_events_secret' => !empty($row['events_secret_enc']),
-            'has_integrity_secret' => !empty($row['integrity_secret_enc']),
+            'has_private_key' => $privDec !== '',
+            'has_events_secret' => $evtDec !== '',
+            'has_integrity_secret' => $intDec !== '',
+            'private_prefix' => $prefixOf($privDec),
+            'events_prefix' => $prefixOf($evtDec),
+            'integrity_prefix' => $prefixOf($intDec),
         ];
 
         if ($incluirSecretos) {
-            $res['private_key'] = $this->descifrarSecreto($row['private_key_enc'] ?? '');
-            $res['events_secret'] = $this->descifrarSecreto($row['events_secret_enc'] ?? '');
-            $res['integrity_secret'] = $this->descifrarSecreto($row['integrity_secret_enc'] ?? '');
+            $res['private_key'] = $privDec;
+            $res['events_secret'] = $evtDec;
+            $res['integrity_secret'] = $intDec;
         }
         return $res;
     }

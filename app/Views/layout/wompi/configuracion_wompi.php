@@ -46,15 +46,15 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label fw-semibold">Secreto de Integridad (Integrity Secret — secreto) *</label>
-                                    <input type="password" class="form-control" name="integrity_secret" id="wompi_integrity_secret" placeholder="test_integrity_... o prod_integrity_...">
-                                    <small class="text-muted" id="hintIntegrity"></small>
-                                </div>
-
-                                <div class="mb-3">
                                     <label class="form-label fw-semibold">Secreto de Eventos (Events Secret — para Webhook)</label>
                                     <input type="password" class="form-control" name="events_secret" id="wompi_events_secret" placeholder="test_events_... o prod_events_...">
                                     <small class="text-muted" id="hintEvents"></small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Secreto de Integridad (Integrity Secret — secreto) *</label>
+                                    <input type="password" class="form-control" name="integrity_secret" id="wompi_integrity_secret" placeholder="test_integrity_... o prod_integrity_...">
+                                    <small class="text-muted" id="hintIntegrity"></small>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary px-4">
@@ -128,14 +128,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('wompi_modo').value = d.modo || 'sandbox';
                 document.getElementById('wompi_public_key').value = d.public_key || '';
                 document.getElementById('hintPrivate').innerHTML = d.has_private_key
-                    ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Guardada y cifrada. Déjala vacía para conservarla.</span>'
+                    ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Guardada y cifrada (' + (d.private_prefix || '') + '). Déjala vacía para conservarla.</span>'
                     : 'Pendiente por configurar.';
                 document.getElementById('hintIntegrity').innerHTML = d.has_integrity_secret
-                    ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Guardado y cifrado. Déjalo vacío para conservarlo.</span>'
-                    : 'Requerido para firmar los cobros de Wompi Checkout.';
+                    ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Guardado y cifrado (' + (d.integrity_prefix || '') + '). Déjalo vacío para conservarlo.</span>'
+                    : 'Requerido para firmar los cobros de Wompi Checkout (empieza por test_integrity_ o prod_integrity_).';
                 document.getElementById('hintEvents').innerHTML = d.has_events_secret
-                    ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Guardado y cifrado. Déjalo vacío para conservarlo.</span>'
-                    : 'Usado para validar la firma del Webhook de Wompi.';
+                    ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Guardado y cifrado (' + (d.events_prefix || '') + '). Déjalo vacío para conservarlo.</span>'
+                    : 'Usado para validar la firma del Webhook (empieza por test_events_ o prod_events_).';
             });
     }
 
