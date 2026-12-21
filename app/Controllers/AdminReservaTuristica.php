@@ -84,10 +84,11 @@ class AdminReservaTuristica extends BaseController
         $data['permissions'] = array_column($permissions, 'id_permisos');
 
         if (in_array(5, $data['permissions']) || strtolower((string) $session->get('rol')) === 'administrador') {
+            $guias = $this->guiaModel->where('estado', 1)->findAll();
             echo view('layout/admin/head');
             echo view('layout/admin/nabvar');
             echo view('layout/admin/aside');
-            echo view('layout/reservas/reservar/listar', ['reservas' => $reservas]);
+            echo view('layout/reservas/reservar/listar', ['reservas' => $reservas, 'guias' => $guias]);
             echo view('layout/admin/footer');
         } else {
             echo view('layout/usuario/no_permisos');
@@ -270,6 +271,64 @@ class AdminReservaTuristica extends BaseController
             'message' => !empty($res['ok'])
                 ? 'Factura PDF enviada correctamente a ' . $correo . '.'
                 : ($res['message'] ?? 'No se pudo enviar la factura por correo.'),
+        ]);
+    }
+
+    // asignar o cambiar guía a una reserva existente (incluso ya pagada)
+    public function asignarGuia()
+    {
+        if (!session()->get('activo')) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Sesión expirada.']);
+        }
+
+        $reservaId = (int) $this->request->getPost('reserva_id');
+        $guiaId = (int) $this->request->getPost('guia_id');
+        $notificar = $this->request->getPost('notificar_cliente') === '1';
+
+        $reserva = $this->reservarModel->find($reservaId);
+        if (!$reserva) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Reserva no encontrada.']);
+        }
+
+        $ok = $this->reservarModel->update($reservaId, ['guia_id' => $guiaId]);
+        if (!$ok) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'No se pudo actualizar el guía.']);
+        }
+
+        $guiaNombre = 'Sin Guía';
+        if ($guiaId > 0) {
+            $g = $this->guiaModel->find($guiaId);
+            if ($g) {
+                $guiaNombre = (string) $g['nombre'];
+            }
+        }
+
+        $emailSent = false;
+        if ($notificar) {
+            $cliente = $this->clienteModel->find($reserva['cliente_id']);
+            $correo = trim((string) ($cliente['correo'] ?? ''));
+            if ($correo !== '') {
+                $doc = $this->construirPdfFactura($reservaId);
+                $nombreCli = trim(($cliente['nombre'] ?? '') . ' ' . ($cliente['apellidos'] ?? ''));
+                $html = '<p>Hola <strong>' . htmlspecialchars($nombreCli ?: 'Cliente', ENT_QUOTES, 'UTF-8') . '</strong>,</p>'
+                    . '<p>Te informamos que hemos actualizado el guía turístico asignado a tu reserva <strong>#' . $reservaId . '</strong> en <strong>Brisa &amp; Destino</strong>:</p>'
+                    . '<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 16px;margin:14px 0;">'
+                    . '<strong>Guía asignado:</strong> ' . htmlspecialchars($guiaNombre, ENT_QUOTES, 'UTF-8')
+                    . '</div>'
+                    . '<p>Adjunto encontrarás tu factura PDF actualizada con esta información.</p>';
+
+                $notif = new NotificacionService();
+                $atts = $doc ? [['name' => $doc['filename'], 'content' => $doc['pdf'], 'mime' => 'application/pdf']] : [];
+                $resEmail = $notif->enviarCorreo($correo, 'Guía asignado a tu reserva #' . $reservaId . ' — Brisa & Destino', $html, null, true, $atts);
+                $emailSent = !empty($resEmail['ok']);
+            }
+        }
+
+        return $this->response->setJSON([
+            'ok' => true,
+            'guia_nombre' => $guiaNombre,
+            'email_sent' => $emailSent,
+            'message' => 'Guía actualizado a "' . $guiaNombre . '"' . ($emailSent ? ' y factura actualizada enviada al correo del cliente.' : '.'),
         ]);
     }
 }

@@ -103,6 +103,13 @@
                                     title="Enviar Factura PDF al correo del cliente">
                                     <i class="fas fa-envelope"></i>
                                 </button>
+                                <?php if ($reserva['estado'] == 'Reservado'): ?>
+                                    <button type="button" class="btn btn-secondary btn-sm"
+                                        onclick="abrirModalAsignarGuia(<?= (int) $reserva['id'] ?>, '<?= esc($reserva['cliente_nombre'], 'js') ?>', <?= (int) ($reserva['guia_id'] ?? 0) ?>)"
+                                        title="Asignar o cambiar guía turístico">
+                                        <i class="fas fa-user-tie"></i>
+                                    </button>
+                                <?php endif; ?>
                                 <?php if ($reserva['estado'] == 'Reservado' && $saldo > 0): ?>
                                     <button type="button" class="btn btn-primary btn-sm"
                                         onclick="abrirModalCobroWompi(<?= (int) $reserva['id'] ?>, '<?= esc($reserva['cliente_nombre'], 'js') ?>', '<?= esc($reserva['cliente_correo'], 'js') ?>', <?= $saldo ?>)"
@@ -133,6 +140,45 @@
             </table>
         </div>
     </main>
+
+    <!-- Modal Asignar / Cambiar Guía Turístico -->
+    <div class="modal fade" id="ModalAsignarGuia" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+                <div class="modal-header" style="background:linear-gradient(135deg,#0B4F6C 0%,#0E7490 100%);color:#fff;">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-user-tie me-2"></i>Asignar / Cambiar Guía Turístico</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="frmAsignarGuia">
+                        <input type="hidden" id="ag_reserva_id" name="reserva_id">
+                        <div class="alert alert-info small py-2 mb-3">
+                            <strong>Reserva #<span id="ag_reserva_lbl"></span></strong> &mdash; Cliente: <span id="ag_cliente_lbl"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ag_guia_id" class="form-label fw-semibold">Selecciona el guía turístico</label>
+                            <select class="form-control" id="ag_guia_id" name="guia_id">
+                                <option value="0">Sin Guía</option>
+                                <?php foreach (($guias ?? []) as $g): ?>
+                                    <option value="<?= (int) $g['id'] ?>"><?= esc($g['nombre']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="ag_notificar" name="notificar_cliente" value="1" checked>
+                            <label class="form-check-label" for="ag_notificar">Enviar correo al cliente con la factura PDF actualizada</label>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary" id="btnGuardarGuia">
+                                <i class="fas fa-save me-1"></i> Guardar Guía
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal Enviar Factura PDF por Correo -->
     <div class="modal fade" id="ModalEnviarFactura" tabindex="-1" aria-hidden="true">
@@ -277,6 +323,14 @@
         document.getElementById('valorAbono').value = deuda || '';
     }
 
+    function abrirModalAsignarGuia(reservaId, cliente, guiaActualId) {
+        document.getElementById('ag_reserva_id').value = reservaId;
+        document.getElementById('ag_reserva_lbl').textContent = reservaId;
+        document.getElementById('ag_cliente_lbl').textContent = cliente;
+        document.getElementById('ag_guia_id').value = String(guiaActualId || 0);
+        new bootstrap.Modal(document.getElementById('ModalAsignarGuia')).show();
+    }
+
     function abrirModalEnviarFactura(reservaId, cliente, correo, paquete, costo, abono) {
         const saldo = Math.max(0, costo - abono);
         const fmt = (v) => '$' + Math.round(v).toLocaleString('es-CO') + ' COP';
@@ -311,6 +365,38 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById('frmAsignarGuia').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnGuardarGuia');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Guardando...';
+
+            const fd = new FormData(this);
+            if (!document.getElementById('ag_notificar').checked) {
+                fd.set('notificar_cliente', '0');
+            }
+            fetch('<?= base_url('reservas/asignarGuia') ?>', {
+                method: 'POST',
+                body: fd
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.ok) {
+                    const m = bootstrap.Modal.getInstance(document.getElementById('ModalAsignarGuia'));
+                    if (m) m.hide();
+                    swal('¡Guía actualizado!', res.message, 'success').then(() => location.reload());
+                } else {
+                    swal('Error', res.message || 'No se pudo actualizar el guía.', 'error');
+                }
+            })
+            .catch(() => swal('Error', 'No se pudo conectar con el servidor.', 'error'))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            });
+        });
+
         document.getElementById('frmEnviarFactura').addEventListener('submit', function(e) {
             e.preventDefault();
             const btn = document.getElementById('btnEnviarFacturaPdf');
