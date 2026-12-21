@@ -148,7 +148,7 @@ $destinoModel = new DestinoModel();; ?>
                 <!-- Aquí se cargará la descripción completa -->
             </div>
             <div class="footer m-3">
-                <a href="<?php echo base_url() ?>paquetes" class="btn btn-primary py-md-3 px-md-5 mt-2">Reservar ahora</a>
+                <a id="btnReservarModalHome" href="<?php echo base_url() ?>paquetes" class="btn btn-primary py-md-3 px-md-5 mt-2">Reservar ahora</a>
 
             </div>
 
@@ -193,6 +193,7 @@ $destinoModel = new DestinoModel();; ?>
             var button = $(event.relatedTarget);
             var paqueteId = button.data('id');
             var modal = $(this);
+            modal.find('#btnReservarModalHome').attr('href', '<?php echo base_url('paquetes?paquete='); ?>' + paqueteId + '#reserva-ahora');
             modal.find('.modal-title').text('Detalle del paquete');
             modal.find('.modal-body').html('<div class="text-center py-5 text-muted"><i class="fa fa-spinner fa-spin fa-2x mb-2"></i><div>Cargando paquete...</div></div>');
 

@@ -42,10 +42,30 @@
        /* Otras clases que necesiten ajustes */
    </style>
    <!-- Reservation Start -->
-   <div class="container-fluid bg-registration " style="margin: 30px 0;">
+   <div id="reserva-ahora" class="container-fluid bg-registration " style="margin: 30px 0;">
        <div class="container ">
            <div class="row align-items-center">
                <div class="col-lg-7 mb-5 mb-lg-0">
+                   <!-- Tarjeta del paquete seleccionado (se muestra al venir desde Reservar ahora o al elegir en el desplegable) -->
+                   <div id="paqueteSeleccionadoCard" class="card border-0 shadow-lg mb-4" style="display:none;border-radius:14px;overflow:hidden;background:#ffffff;">
+                       <div class="row no-gutters align-items-stretch">
+                           <div class="col-md-5">
+                               <img id="ps_foto" src="" alt="Paquete seleccionado" style="width:100%;height:100%;min-height:210px;max-height:260px;object-fit:cover;">
+                           </div>
+                           <div class="col-md-7">
+                               <div class="card-body p-4">
+                                   <span class="badge mb-2" style="background:#0E7490;color:#fff;padding:5px 10px;border-radius:20px;font-size:11px;">
+                                       <i class="fas fa-check-circle mr-1"></i>Paquete seleccionado para reservar
+                                   </span>
+                                   <h4 class="font-weight-bold mb-1" id="ps_nombre" style="color:#0B4F6C;"></h4>
+                                   <div class="small text-muted mb-2" id="ps_meta"></div>
+                                   <div class="font-weight-bold mb-2" id="ps_precio" style="color:#0E7490;font-size:1.25rem;"></div>
+                                   <p class="small text-muted mb-0" id="ps_desc" style="max-height:78px;overflow:hidden;"></p>
+                               </div>
+                           </div>
+                       </div>
+                   </div>
+
                    <?php if (!empty($ofertas)) { ?>
 
                        <?php foreach ($ofertas as $oferta) : ?>
@@ -90,10 +110,12 @@
                                    <input type="email" name="correo" class="form-control p-4" placeholder="Correo Electrónico" required="required" />
                                </div>
                                <div class="form-group">
-                                   <select name="destino" class="custom-select px-4" style="height: 47px;" required>
-                                       <option selected>Selecciona un destino</option>
+                                   <select name="destino" id="destinoReserva" class="custom-select px-4" style="height: 47px;" required>
+                                       <option value="" <?php echo empty($paqueteSeleccionadoId) ? 'selected' : ''; ?>>Selecciona un paquete / destino</option>
                                        <?php foreach ($paquetes as $paquete) : ?>
-                                           <option value="<?php echo $paquete['id']; ?>"><?php echo $paquete['nombre_paquete']; ?></option>
+                                           <option value="<?php echo $paquete['id']; ?>" <?php echo ((int) ($paqueteSeleccionadoId ?? 0) === (int) $paquete['id']) ? 'selected' : ''; ?>>
+                                               <?php echo esc($paquete['nombre_paquete']); ?> — $<?php echo number_format((float) ($paquete['costo'] ?? 0), 0, ',', '.'); ?> COP
+                                           </option>
                                        <?php endforeach; ?>
                                    </select>
                                </div>
@@ -111,7 +133,38 @@
    </div>
 
    <script>
+       var PAQUETES_INFO = <?php echo json_encode($paquetesInfo ?? [], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+
+       function mostrarPaqueteSeleccionado(paqueteId) {
+           var info = PAQUETES_INFO[String(paqueteId)] || PAQUETES_INFO[paqueteId];
+           var $card = $('#paqueteSeleccionadoCard');
+           if (!info) {
+               $card.hide();
+               return;
+           }
+           $('#ps_foto').attr('src', info.foto || '');
+           $('#ps_nombre').text(info.nombre || '');
+           var metaParts = [];
+           if (info.ciudad) metaParts.push('<i class="fa fa-map-marker-alt mr-1 text-primary"></i>' + $('<div>').text(info.ciudad).html());
+           if (info.estadia) metaParts.push('<i class="fa fa-calendar-alt mr-1 text-primary"></i>' + $('<div>').text(info.estadia).html());
+           if (info.personas) metaParts.push('<i class="fa fa-user mr-1 text-primary"></i>' + $('<div>').text(info.personas).html());
+           $('#ps_meta').html(metaParts.join(' &nbsp;&bull;&nbsp; '));
+           $('#ps_precio').text(info.costo > 0 ? ('$' + Math.round(info.costo).toLocaleString('es-CO') + ' COP') : '');
+           var descTxt = (info.descripcion || '').replace(/\s+/g, ' ').trim();
+           if (descTxt.length > 160) descTxt = descTxt.substring(0, 157) + '...';
+           $('#ps_desc').text(descTxt);
+           $card.fadeIn(200);
+       }
+
        $(document).ready(function() {
+           $('#destinoReserva').on('change', function() {
+               mostrarPaqueteSeleccionado($(this).val());
+           });
+           var inicialId = $('#destinoReserva').val();
+           if (inicialId) {
+               mostrarPaqueteSeleccionado(inicialId);
+           }
+
            $('#reservaForm').submit(function(event) {
                event.preventDefault(); // Evita el envío del formulario por defecto
 
@@ -212,7 +265,7 @@
                    <!-- Aquí se cargará la descripción completa -->
                </div>
                <div class="footer m-3">
-                   <a href="<?php echo base_url() ?>paquetes" class="btn btn-primary py-md-3 px-md-5 mt-2">Reservar ahora</a>
+                   <button type="button" id="btnReservarModalPaquete" class="btn btn-primary py-md-3 px-md-5 mt-2">Reservar ahora</button>
 
                </div>
            </div>
@@ -255,6 +308,12 @@
                var button = $(event.relatedTarget);
                var paqueteId = button.data('id');
                var modal = $(this);
+               modal.find('#btnReservarModalPaquete').off('click').on('click', function() {
+                   modal.modal('hide');
+                   $('#destinoReserva').val(String(paqueteId)).trigger('change');
+                   var sec = document.getElementById('reserva-ahora');
+                   if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+               });
                modal.find('.modal-title').text('Detalle del paquete');
                modal.find('.modal-body').html('<div class="text-center py-5 text-muted"><i class="fa fa-spinner fa-spin fa-2x mb-2"></i><div>Cargando paquete...</div></div>');
 

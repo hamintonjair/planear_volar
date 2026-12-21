@@ -28,6 +28,27 @@ class Paquete extends BaseController
         $data['destinos'] = $destinoModel->findAll();
         $data['paquetes'] = $this->paqueteModel->findAll();
         $data['ofertas'] = $oferta_model->where('estado', 'Aplicado')->findAll();
+        $data['paqueteSeleccionadoId'] = (int) $this->request->getGet('paquete');
+
+        $destinosMap = [];
+        foreach ($data['destinos'] as $d) {
+            $destinosMap[(int) $d['id']] = (string) ($d['nombre'] ?? '');
+        }
+        $paquetesInfo = [];
+        foreach ($data['paquetes'] as $p) {
+            $pid = (int) $p['id'];
+            $paquetesInfo[$pid] = [
+                'id' => $pid,
+                'nombre' => (string) ($p['nombre_paquete'] ?? ''),
+                'ciudad' => $destinosMap[(int) ($p['ciudad_id'] ?? 0)] ?? '',
+                'estadia' => (string) ($p['tiempo_estadia'] ?? ''),
+                'personas' => (string) ($p['cant_personas'] ?? ''),
+                'costo' => (float) ($p['costo'] ?? 0),
+                'descripcion' => (string) ($p['descripcion'] ?? ''),
+                'foto' => !empty($p['foto']) ? PaqueteFotoModel::resolverUrlFoto($p['foto']) : base_url('assets/img/carousel-1.jpg'),
+            ];
+        }
+        $data['paquetesInfo'] = $paquetesInfo;
 
         $configuracion = $configuracionModel->findAll();
 

@@ -18,12 +18,12 @@
             ?>
             <?php foreach ($paquetes_mostrados as $index => $paquete) : ?>
                 <div class="carousel-item <?php echo $index === 0 ? 'active' : ''; ?>">
-                    <img class="w-100" src="<?php echo base_url(); ?>uploads/<?php echo $paquete['foto']; ?>" alt="Image">
+                    <img class="w-100" src="<?php echo \App\Models\PaqueteFotoModel::resolverUrlFoto($paquete['foto'] ?? ''); ?>" alt="Image">
                     <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
                         <div class="p-3" style="max-width: 900px;">
                             <h4 class="text-white text-uppercase mb-md-3">Tours y viajes</h4>
-                            <h6 class="display-3 text-white mb-md-4"><?php echo $paquete['nombre_paquete']; ?></h6>
-                            <a href="<?php echo base_url() ?>paquetes" class="btn btn-primary py-md-3 px-md-5 mt-2">Reservar ahora</a>
+                            <h6 class="display-3 text-white mb-md-4"><?php echo esc($paquete['nombre_paquete']); ?></h6>
+                            <a href="<?php echo base_url('paquetes?paquete=' . (int) $paquete['id']); ?>#reserva-ahora" class="btn btn-primary py-md-3 px-md-5 mt-2">Reservar ahora</a>
                         </div>
                     </div>
                 </div>
