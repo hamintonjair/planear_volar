@@ -139,27 +139,110 @@
     </div>
 </div>
 <!-- Booking End -->
-<div class="container-fluid">
+<?php if (!empty($vuelos)): ?>
+<div class="container-fluid py-5" style="background:#f8fafc;">
     <div class="container">
-        <div class="bg-light shadow" style="padding: 100px; padding-top: 5px;">
-            <!-- Booking form with radio buttons and inputs -->
-            <div class="row align-items-center" style="min-height: 60px;">
-                <!-- Rest of your form here -->
-            </div>
+        <div class="text-center mb-4 pb-2">
+            <h6 class="text-primary text-uppercase" style="letter-spacing: 5px;">Aerolíneas Aliadas</h6>
+            <h2 class="font-weight-bold" style="color:#0B4F6C;">Rutas y Vuelos Destacados</h2>
+            <p class="text-muted mb-0">Selecciona una ruta destacada para prellenar tu cotización en un clic</p>
+        </div>
 
-            <!-- Loop through $vuelos to display images -->
-            <div class="row mt-4">
-                <?php foreach ($vuelos as $vuelo): ?>
-                <div class="col-md-12 mb-4">
-                    <!-- Added mb-4 for spacing -->
-                    <img src="<?= base_url('uploads/' . $vuelo['nombre']); ?>" class="img-fluid shadow"
-                        alt="Vuelo <?= $vuelo['nombre']; ?>" style="max-height: auto;">
+        <div class="row">
+            <?php foreach ($vuelos as $vuelo):
+                $imgSrc = \App\Models\VuelosModel::obtenerImagenSrc($vuelo);
+                $origen = trim((string) ($vuelo['origen'] ?? ''));
+                $destino = trim((string) ($vuelo['destino'] ?? ''));
+                $aerolinea = trim((string) ($vuelo['aerolinea'] ?? 'Aerolínea Aliada'));
+                $etiqueta = trim((string) ($vuelo['etiqueta'] ?? 'Vuelo Destacado'));
+                $precio = (float) ($vuelo['precio_desde'] ?? 0);
+                $desc = trim((string) ($vuelo['descripcion'] ?? ''));
+            ?>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm" style="border-radius:14px;overflow:hidden;">
+                        <div class="position-relative">
+                            <img src="<?= esc($imgSrc); ?>" class="card-img-top" alt="<?= esc($origen . ' - ' . $destino); ?>" style="height:200px;object-fit:cover;">
+                            <?php if ($etiqueta !== ''): ?>
+                                <span class="badge position-absolute" style="top:12px;left:12px;background:#0E7490;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;">
+                                    <?= esc($etiqueta); ?>
+                                </span>
+                            <?php endif; ?>
+                            <?php if ($aerolinea !== ''): ?>
+                                <span class="badge position-absolute" style="top:12px;right:12px;background:rgba(11,79,108,0.88);color:#fff;padding:6px 10px;border-radius:8px;font-size:11.5px;">
+                                    <i class="fas fa-plane mr-1"></i><?= esc($aerolinea); ?>
+                                </span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <?php if ($origen !== '' || $destino !== ''): ?>
+                                <h5 class="card-title font-weight-bold mb-2" style="color:#0B4F6C;">
+                                    <?= esc($origen ?: 'Colombia'); ?>
+                                    <i class="fas fa-arrow-right mx-2 text-info" style="font-size:14px;"></i>
+                                    <?= esc($destino ?: 'Destino'); ?>
+                                </h5>
+                            <?php else: ?>
+                                <h5 class="card-title font-weight-bold mb-2" style="color:#0B4F6C;"><?= esc($aerolinea); ?></h5>
+                            <?php endif; ?>
+
+                            <?php if ($desc !== ''): ?>
+                                <p class="card-text text-muted small mb-3"><?= esc($desc); ?></p>
+                            <?php endif; ?>
+
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                <div>
+                                    <?php if ($precio > 0): ?>
+                                        <small class="text-muted d-block" style="line-height:1;">Desde</small>
+                                        <span class="font-weight-bold" style="color:#0E7490;font-size:1.15rem;">$<?= number_format($precio, 0, ',', '.'); ?> <small>COP</small></span>
+                                    <?php else: ?>
+                                        <span class="text-muted small font-weight-bold">Tarifa preferencial</span>
+                                    <?php endif; ?>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm px-3 font-weight-bold"
+                                    onclick="cotizarRutaDestacada('<?= esc($origen, 'js'); ?>', '<?= esc($destino, 'js'); ?>')">
+                                    <i class="fas fa-paper-plane mr-1"></i> Cotizar vuelo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <?php endforeach; ?>
-            </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </div>
+<script>
+function normalizarCiudadVuelo(txt) {
+    return (txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
+}
+function seleccionarCiudadEnSelect(selectId, ciudadTexto) {
+    const sel = document.getElementById(selectId);
+    if (!sel || !ciudadTexto) return;
+    const norm = normalizarCiudadVuelo(ciudadTexto);
+    for (let i = 0; i < sel.options.length; i++) {
+        if (normalizarCiudadVuelo(sel.options[i].value) === norm || normalizarCiudadVuelo(sel.options[i].text) === norm) {
+            sel.selectedIndex = i;
+            sel.dispatchEvent(new Event('change'));
+            return;
+        }
+    }
+    const opt = document.createElement('option');
+    opt.value = norm;
+    opt.text = ciudadTexto;
+    sel.add(opt);
+    sel.value = norm;
+    sel.dispatchEvent(new Event('change'));
+}
+function cotizarRutaDestacada(origen, destino) {
+    seleccionarCiudadEnSelect('desde', origen);
+    seleccionarCiudadEnSelect('hacia', destino);
+    const box = document.querySelector('.container-fluid.booking');
+    if (box) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    const fIda = document.getElementById('fecha_ida');
+    if (fIda) setTimeout(() => fIda.focus(), 450);
+}
+</script>
+<?php endif; ?>
 
 
 <!-- 

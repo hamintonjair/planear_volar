@@ -14,7 +14,7 @@ class ConfiguracionModel extends Model
     protected $returnType     = 'array';
     protected $useSoftDeletes = false;
 
-    protected $allowedFields = ['nombre_empresa','nit', 'correo','telefono','ciudad','direccion','facebook','instagram','twitter','linkedin','youtube','logo'];
+    protected $allowedFields = ['nombre_empresa','nit', 'correo','telefono','ciudad','direccion','facebook','instagram','twitter','linkedin','youtube','logo','mostrar_vuelos'];
 
     public function asegurarColumnaLogo(): void
     {
@@ -47,6 +47,44 @@ class ConfiguracionModel extends Model
             log_message('error', 'Error leyendo logo de configuracion: ' . $e->getMessage());
         }
         return $fallback;
+    }
+
+    public function asegurarColumnaMostrarVuelos(): void
+    {
+        try {
+            $db = \Config\Database::connect();
+            $exists = $db->query("SHOW COLUMNS FROM `configuracion` LIKE 'mostrar_vuelos'")->getResultArray();
+            if (empty($exists)) {
+                $db->query("ALTER TABLE `configuracion` ADD COLUMN `mostrar_vuelos` TINYINT(1) NOT NULL DEFAULT 1");
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'No se pudo asegurar columna mostrar_vuelos en configuracion: ' . $e->getMessage());
+        }
+    }
+
+    public static function mostrarVuelosHabilitado(): bool
+    {
+        try {
+            $model = new self();
+            $model->asegurarColumnaMostrarVuelos();
+            $row = $model->first();
+            if (!$row || !array_key_exists('mostrar_vuelos', $row)) {
+                return true;
+            }
+            return (int) $row['mostrar_vuelos'] === 1;
+        } catch (\Throwable $e) {
+            return true;
+        }
+    }
+
+    public function actualizarMostrarVuelos(bool $visible): bool
+    {
+        $this->asegurarColumnaMostrarVuelos();
+        $row = $this->first();
+        if ($row) {
+            return (bool) $this->update($row['id'], ['mostrar_vuelos' => $visible ? 1 : 0]);
+        }
+        return false;
     }
 
     protected bool $allowEmptyInserts = false;

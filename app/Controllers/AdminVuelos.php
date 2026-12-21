@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 use App\Models\VuelosModel;
 use App\Models\DetallespermisosModel;
 use App\Models\VuelosReservadosModel;
+use App\Models\ConfiguracionModel;
 
 use App\Libraries\NotificacionService;
 
@@ -22,20 +23,22 @@ class AdminVuelos extends BaseController
 
     }
 
-    // Mostrar todos los vuelo
+    // Mostrar todos los vuelos / promociones y control de visibilidad
     public function flights()
     {
-        $data['vuelos'] = $this->vueloModel->findAll();
-
-
         $session = session();
-        $userId = $session->get('idUsuario'); // Obtener el ID del usuario desde la sesión
+        if (!$session->get('activo')) {
+            return redirect()->to(base_url('login'));
+        }
 
+        $data['vuelos'] = $this->vueloModel->orderBy('id', 'DESC')->findAll();
+        $data['mostrar_vuelos'] = ConfiguracionModel::mostrarVuelosHabilitado();
+
+        $userId = $session->get('idUsuario');
         $permissions = $this->permisos->where('id_usuarios', $userId)->findAll();
-        
         $data['permissions'] = array_column($permissions, 'id_permisos');
 
-        if (in_array(15, $data['permissions'])) {
+        if (in_array(15, $data['permissions']) || strtolower((string) $session->get('rol')) === 'administrador') {
             echo view('layout/admin/head');
             echo view('layout/admin/nabvar');
             echo view('layout/admin/aside');
@@ -44,6 +47,103 @@ class AdminVuelos extends BaseController
         } else {
             echo view('layout/usuario/no_permisos');
         }
+    }
+
+    // Mostrar u ocultar el botón/sección de Vuelos en el sitio público
+    public function toggleVisibilidad()
+    {
+        if (!session()->get('activo')) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Sesión expirada.']);
+        }
+        $visible = $this->request->getPost('mostrar_vuelos') === '1';
+        $cfgModel = new ConfiguracionModel();
+        $ok = $cfgModel->actualizarMostrarVuelos($visible);
+
+        return $this->response->setJSON([
+            'ok' => $ok,
+            'mostrar_vuelos' => $visible ? 1 : 0,
+            'message' => $visible
+                ? 'La sección "Vuelos" ahora es VISIBLE en el menú del sitio web.'
+                : 'La sección "Vuelos" ha sido OCULTADA del menú del sitio web.',
+        ]);
+    }
+
+    // Crear o editar una promoción/ruta de vuelo (imagen guardada en Base64 en BD)
+    public function save()
+    {
+        if (!session()->get('activo')) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Sesión expirada.']);
+        }
+
+        $id = (int) $this->request->getPost('id');
+        $aerolinea = trim((string) $this->request->getPost('aerolinea'));
+        $origen = trim((string) $this->request->getPost('origen'));
+        $destino = trim((string) $this->request->getPost('destino'));
+        $precio = (float) $this->request->getPost('precio_desde');
+        $etiqueta = trim((string) $this->request->getPost('etiqueta'));
+        $descripcion = trim((string) $this->request->getPost('descripcion'));
+        $estado = $this->request->getPost('estado') === '0' ? 0 : 1;
+
+        if ($origen === '' || $destino === '') {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Ingresa al menos la ciudad de origen y destino.']);
+        }
+
+        $data = [
+            'aerolinea'    => $aerolinea !== '' ? $aerolinea : 'Aerolínea Aliada',
+            'origen'       => $origen,
+            'destino'      => $destino,
+            'precio_desde' => max(0, $precio),
+            'etiqueta'     => $etiqueta !== '' ? $etiqueta : 'Vuelo Destacado',
+            'descripcion'  => $descripcion,
+            'estado'       => $estado,
+        ];
+
+        $file = $this->request->getFile('imagen');
+        if ($file && $file->isValid() && !$file->hasMoved()) {
+            $ext = strtolower((string) $file->getExtension());
+            $allowed = ['jpg', 'jpeg', 'png', 'webp'];
+            if (!in_array($ext, $allowed, true)) {
+                return $this->response->setJSON(['ok' => false, 'message' => 'Formato de imagen no permitido. Usa JPG, PNG o WEBP.']);
+            }
+            if ($file->getSize() > 4 * 1024 * 1024) {
+                return $this->response->setJSON(['ok' => false, 'message' => 'La imagen no debe superar 4 MB.']);
+            }
+            $mime = $file->getMimeType() ?: 'image/jpeg';
+            $bytes = file_get_contents($file->getTempName());
+            if ($bytes !== false) {
+                $data['imagen_data'] = 'data:' . $mime . ';base64,' . base64_encode($bytes);
+                $data['nombre'] = $file->getRandomName();
+            }
+        } elseif ($id <= 0) {
+            $data['nombre'] = 'promo_vuelo_' . time();
+        }
+
+        if ($id > 0) {
+            $this->vueloModel->update($id, $data);
+            return $this->response->setJSON(['ok' => true, 'message' => 'Promoción de vuelo actualizada correctamente.']);
+        }
+
+        $this->vueloModel->insert($data);
+        return $this->response->setJSON(['ok' => true, 'message' => 'Promoción de vuelo creada correctamente.']);
+    }
+
+    // Activar o desactivar una promoción individual
+    public function toggleEstado($id)
+    {
+        if (!session()->get('activo')) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Sesión expirada.']);
+        }
+        $vuelo = $this->vueloModel->find((int) $id);
+        if (!$vuelo) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Vuelo no encontrado.']);
+        }
+        $nuevo = ((int) ($vuelo['estado'] ?? 1) === 1) ? 0 : 1;
+        $this->vueloModel->update((int) $id, ['estado' => $nuevo]);
+        return $this->response->setJSON([
+            'ok' => true,
+            'estado' => $nuevo,
+            'message' => $nuevo === 1 ? 'Promoción activada.' : 'Promoción pausada.',
+        ]);
     }
     //  listar peticiones de vuelos
     public function listar_solicitudes()

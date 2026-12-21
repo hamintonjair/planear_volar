@@ -39,7 +39,9 @@
                     <a class="text-white-50 mb-2" href="<?php echo base_url() ?>paquetes"><i class="fa fa-angle-right mr-2"></i>Paquetes tutisticos</a>
                     <a class="text-white-50 mb-2" href="<?php echo base_url() ?>guias"><i class="fa fa-angle-right mr-2"></i>Guias</a>
                     <a class="text-white-50 mb-2" href="<?php echo base_url() ?>testimonio"><i class="fa fa-angle-right mr-2"></i>Testimonios</a>
+                    <?php if (\App\Models\ConfiguracionModel::mostrarVuelosHabilitado()): ?>
                     <a class="text-white-50" href="<?php echo base_url() ?>vuelos"><i class="fa fa-angle-right mr-2"></i>Vuelos</a>
+                    <?php endif; ?>
                 </div>
             </div>
 

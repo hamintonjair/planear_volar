@@ -113,7 +113,9 @@
             <div class="collapse navbar-collapse justify-content-between px-3" id="navbarCollapse">
                 <div class="navbar-nav ml-auto py-0">
                     <a href="<?php echo base_url(); ?>" class="nav-item nav-link <?php echo $esHome ? 'active' : ''; ?>">Home</a>
+                    <?php if (\App\Models\ConfiguracionModel::mostrarVuelosHabilitado()): ?>
                     <a href="<?php echo base_url(); ?>vuelos" class="nav-item nav-link <?php echo $esVuelos ? 'active' : ''; ?>">Vuelos</a>
+                    <?php endif; ?>
                     <a href="<?php echo base_url(); ?>paquetes" class="nav-item nav-link <?php echo $esPaquetes ? 'active' : ''; ?>">Paquetes turísticos</a>
                     <div class="nav-item dropdown">
                         <a href="#" class="nav-link dropdown-toggle <?php echo $esMas ? 'active' : ''; ?>" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Más</a>
