@@ -10,6 +10,7 @@ use App\Models\GuiaModel;
 use Dompdf\Dompdf;
 use App\Models\ConfiguracionModel;
 use App\Models\WompiModel;
+use App\Libraries\NotificacionService;
 
 
 class AdminReservaTuristica extends BaseController
@@ -178,15 +179,18 @@ class AdminReservaTuristica extends BaseController
     }
 
 
-    // generar factura
-    public function generarFactura($reservaId)
+    private function construirPdfFactura(int $reservaId): ?array
     {
-        // Cargar la reserva y sus datos
         $reserva = $this->reservarModel->find($reservaId);
+        if (!$reserva) {
+            return null;
+        }
+        $wompiModel = new WompiModel();
         $reserva['empresa'] = $this->empresa->find();
         $reserva['cliente'] = $this->clienteModel->find($reserva['cliente_id']);
         $reserva['paquete'] = $this->paqueteModel->find($reserva['paquete_id']);
-        $reserva['state'] =  $reserva['estado'];
+        $reserva['state'] = $reserva['estado'];
+        $reserva['pago_wompi'] = $wompiModel->obtenerUltimoPagoReserva($reservaId);
 
         if (!empty($reserva['guia_id'])) {
             $reserva['guia'] = $this->guiaModel->find($reserva['guia_id']);
@@ -194,22 +198,78 @@ class AdminReservaTuristica extends BaseController
             $reserva['guia_nombre'] = 'Sin Guía';
         }
 
-        // Cargar la vista para el HTML de la factura
         $html = view('layout/reservas/reservar/factura', ['reserva' => $reserva]);
 
-        // Crear una instancia de Dompdf
         $dompdf = new Dompdf();
-        // Habilitar imágenes remotas
         $options = $dompdf->getOptions();
         $options->set('isRemoteEnabled', true);
         $dompdf->setOptions($options);
 
-        // Cargar el HTML en Dompdf
         $dompdf->loadHtml($html);
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
-        // Enviar el PDF generado al navegador
-        $dompdf->stream('factura_reserva_' . $reservaId . '.pdf', array("Attachment" => 0));
+        return [
+            'pdf' => $dompdf->output(),
+            'filename' => 'factura_reserva_' . $reservaId . '.pdf',
+            'reserva' => $reserva,
+        ];
+    }
+
+    // generar factura
+    public function generarFactura($reservaId)
+    {
+        $doc = $this->construirPdfFactura((int) $reservaId);
+        if (!$doc) {
+            return $this->response->setStatusCode(404)->setBody('Reserva no encontrada.');
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $doc['filename'] . '"')
+            ->setBody($doc['pdf']);
+    }
+
+    // enviar factura PDF adjunta por correo con mensaje personalizado
+    public function enviarFacturaCorreo()
+    {
+        if (!session()->get('activo')) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Sesión expirada.']);
+        }
+
+        $reservaId = (int) $this->request->getPost('reserva_id');
+        $correo = trim((string) $this->request->getPost('correo'));
+        $asunto = trim((string) $this->request->getPost('asunto'));
+        $mensaje = trim((string) $this->request->getPost('mensaje'));
+
+        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Ingresa un correo de destino válido.']);
+        }
+
+        $doc = $this->construirPdfFactura($reservaId);
+        if (!$doc) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Reserva no encontrada.']);
+        }
+
+        $asuntoFinal = $asunto !== '' ? $asunto : ('Factura de tu reserva #' . $reservaId . ' — Brisa & Destino');
+        $cuerpoHtml = '<div style="white-space:pre-line;line-height:1.7;">'
+            . nl2br(htmlspecialchars($mensaje !== '' ? $mensaje : 'Adjuntamos la factura en PDF de tu reserva en Brisa & Destino.', ENT_QUOTES, 'UTF-8'))
+            . '</div>'
+            . '<div style="margin-top:16px;padding:12px 14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:13px;color:#0B4F6C;">'
+            . '<strong>Adjunto:</strong> ' . htmlspecialchars($doc['filename'], ENT_QUOTES, 'UTF-8') . '</div>';
+
+        $notif = new NotificacionService();
+        $res = $notif->enviarCorreo($correo, $asuntoFinal, $cuerpoHtml, null, true, [[
+            'name' => $doc['filename'],
+            'content' => $doc['pdf'],
+            'mime' => 'application/pdf',
+        ]]);
+
+        return $this->response->setJSON([
+            'ok' => !empty($res['ok']),
+            'message' => !empty($res['ok'])
+                ? 'Factura PDF enviada correctamente a ' . $correo . '.'
+                : ($res['message'] ?? 'No se pudo enviar la factura por correo.'),
+        ]);
     }
 }

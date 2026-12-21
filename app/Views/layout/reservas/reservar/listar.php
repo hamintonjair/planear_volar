@@ -95,9 +95,14 @@
                                 <?php endif; ?>
                             </td>
                             <td class="text-nowrap">
-                                <a href="<?= base_url('reservas/generarFactura/' . $reserva['id']); ?>" class="btn btn-danger btn-sm" target="_blank" title="Descargar Factura PDF">
+                                <a href="<?= base_url('reservas/generarFactura/' . $reserva['id']); ?>" class="btn btn-danger btn-sm" target="_blank" title="Ver / Descargar Factura PDF">
                                     <i class="fas fa-file-pdf"></i>
                                 </a>
+                                <button type="button" class="btn btn-success btn-sm"
+                                    onclick="abrirModalEnviarFactura(<?= (int) $reserva['id'] ?>, '<?= esc($reserva['cliente_nombre'], 'js') ?>', '<?= esc($reserva['cliente_correo'], 'js') ?>', '<?= esc($reserva['paquete_nombre'], 'js') ?>', <?= $costo ?>, <?= $abono ?>)"
+                                    title="Enviar Factura PDF al correo del cliente">
+                                    <i class="fas fa-envelope"></i>
+                                </button>
                                 <?php if ($reserva['estado'] == 'Reservado' && $saldo > 0): ?>
                                     <button type="button" class="btn btn-primary btn-sm"
                                         onclick="abrirModalCobroWompi(<?= (int) $reserva['id'] ?>, '<?= esc($reserva['cliente_nombre'], 'js') ?>', '<?= esc($reserva['cliente_correo'], 'js') ?>', <?= $saldo ?>)"
@@ -128,6 +133,44 @@
             </table>
         </div>
     </main>
+
+    <!-- Modal Enviar Factura PDF por Correo -->
+    <div class="modal fade" id="ModalEnviarFactura" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+                <div class="modal-header" style="background:linear-gradient(135deg,#0B4F6C 0%,#0E7490 100%);color:#fff;">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-file-pdf me-2"></i>Enviar Factura PDF al Correo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="frmEnviarFactura">
+                        <input type="hidden" id="ef_reserva_id" name="reserva_id">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="ef_correo" class="form-label fw-semibold">Correo destino *</label>
+                                <input type="email" class="form-control" id="ef_correo" name="correo" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="ef_asunto" class="form-label fw-semibold">Asunto del correo *</label>
+                                <input type="text" class="form-control" id="ef_asunto" name="asunto" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ef_mensaje" class="form-label fw-semibold">Mensaje personalizado (editable antes de enviar)</label>
+                            <textarea class="form-control" id="ef_mensaje" name="mensaje" rows="6" required></textarea>
+                            <small class="text-muted">La factura en formato PDF se adjuntará automáticamente a este correo.</small>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-success px-4" id="btnEnviarFacturaPdf">
+                                <i class="fas fa-paper-plane me-1"></i> Enviar Factura PDF
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal Enviar Cobro Wompi -->
     <div class="modal fade" id="ModalWompiCobro" tabindex="-1" aria-hidden="true">
@@ -234,6 +277,20 @@
         document.getElementById('valorAbono').value = deuda || '';
     }
 
+    function abrirModalEnviarFactura(reservaId, cliente, correo, paquete, costo, abono) {
+        const saldo = Math.max(0, costo - abono);
+        const fmt = (v) => '$' + Math.round(v).toLocaleString('es-CO') + ' COP';
+        document.getElementById('ef_reserva_id').value = reservaId;
+        document.getElementById('ef_correo').value = correo || '';
+        document.getElementById('ef_asunto').value = 'Factura de tu reserva #' + reservaId + ' (' + paquete + ') — Brisa & Destino';
+        const textoSaldo = saldo <= 0
+            ? `Te confirmamos que tu reserva se encuentra PAGADA AL 100% (${fmt(abono)}).`
+            : `Valor total: ${fmt(costo)}\nValor abonado: ${fmt(abono)}\nSaldo pendiente: ${fmt(saldo)}`;
+        document.getElementById('ef_mensaje').value =
+            `Hola ${cliente},\n\nAdjunto encontrarás la factura en PDF correspondiente a tu reserva #${reservaId} del paquete turístico "${paquete}" en Brisa & Destino.\n\n${textoSaldo}\n\n¡Gracias por viajar con nosotros! Quedamos atentos ante cualquier inquietud.`;
+        new bootstrap.Modal(document.getElementById('ModalEnviarFactura')).show();
+    }
+
     function abrirModalCobroWompi(reservaId, cliente, correo, saldo) {
         document.getElementById('cw_reserva_id').value = reservaId;
         document.getElementById('cw_cliente_lbl').textContent = cliente;
@@ -254,6 +311,35 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById('frmEnviarFactura').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnEnviarFacturaPdf');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Generando y enviando...';
+
+            const fd = new FormData(this);
+            fetch('<?= base_url('reservas/enviarFactura') ?>', {
+                method: 'POST',
+                body: fd
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.ok) {
+                    const m = bootstrap.Modal.getInstance(document.getElementById('ModalEnviarFactura'));
+                    if (m) m.hide();
+                    swal('¡Factura enviada!', res.message, 'success');
+                } else {
+                    swal('No se pudo enviar', res.message || 'Verifica la configuración de correo.', 'warning');
+                }
+            })
+            .catch(() => swal('Error', 'No se pudo conectar con el servidor.', 'error'))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            });
+        });
+
         document.getElementById('frmCobroWompi').addEventListener('submit', function(e) {
             e.preventDefault();
             const btn = document.getElementById('btnGenerarLinkWompi');

@@ -15,8 +15,9 @@ class NotificacionService
 
     /**
      * Envía un correo usando la cuenta configurada (Brevo API, Resend API o SMTP).
+     * $attachments: array de ['name' => 'archivo.pdf', 'content' => $binaryString, 'mime' => 'application/pdf']
      */
-    public function enviarCorreo(string $to, string $subject, string $bodyHtml, ?int $accountId = null, bool $wrapTemplate = true): array
+    public function enviarCorreo(string $to, string $subject, string $bodyHtml, ?int $accountId = null, bool $wrapTemplate = true, array $attachments = []): array
     {
         $to = trim($to);
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -28,24 +29,24 @@ class NotificacionService
             : $this->configModel->obtenerCorreoPredeterminado();
 
         if (!$cuenta) {
-            return ['ok' => false, 'message' => 'No hay ninguna cuenta de correo configurada en Administración > Notificaciones.'];
+            return ['ok' => false, 'message' => 'No hay ninguna cuenta de correo configurada en Administración > Correo Electrónico.'];
         }
 
         $html = $wrapTemplate ? $this->renderPlantillaCorreo($subject, $bodyHtml) : $bodyHtml;
         $proveedor = strtolower(trim($cuenta['proveedor'] ?? 'brevo'));
 
         if ($proveedor === 'brevo') {
-            return $this->enviarPorBrevo($cuenta, $to, $subject, $html);
+            return $this->enviarPorBrevo($cuenta, $to, $subject, $html, $attachments);
         }
 
         if ($proveedor === 'resend') {
-            return $this->enviarPorResend($cuenta, $to, $subject, $html);
+            return $this->enviarPorResend($cuenta, $to, $subject, $html, $attachments);
         }
 
-        return $this->enviarPorSmtp($cuenta, $to, $subject, $html);
+        return $this->enviarPorSmtp($cuenta, $to, $subject, $html, $attachments);
     }
 
-    private function enviarPorBrevo(array $cuenta, string $to, string $subject, string $html): array
+    private function enviarPorBrevo(array $cuenta, string $to, string $subject, string $html, array $attachments = []): array
     {
         $apiKey = trim((string) ($cuenta['api_key'] ?? ''));
         if ($apiKey === '') {
@@ -54,13 +55,23 @@ class NotificacionService
 
         $payload = [
             'sender' => [
-                'name' => $cuenta['remitente_nombre'] ?: 'BRISA & DESTINO',
+                'name' => $cuenta['remitente_nombre'] ?: 'Brisa & Destino',
                 'email' => $cuenta['remitente_correo'],
             ],
             'to' => [['email' => $to]],
             'subject' => $subject,
             'htmlContent' => $html,
         ];
+
+        if (!empty($attachments)) {
+            $payload['attachment'] = [];
+            foreach ($attachments as $att) {
+                $payload['attachment'][] = [
+                    'name' => $att['name'] ?? 'adjunto.pdf',
+                    'content' => base64_encode((string) ($att['content'] ?? '')),
+                ];
+            }
+        }
 
         $ch = curl_init('https://api.brevo.com/v3/smtp/email');
         curl_setopt_array($ch, [
@@ -94,14 +105,14 @@ class NotificacionService
         return ['ok' => false, 'message' => 'Brevo rechazó el envío (' . $httpCode . '): ' . $detail];
     }
 
-    private function enviarPorResend(array $cuenta, string $to, string $subject, string $html): array
+    private function enviarPorResend(array $cuenta, string $to, string $subject, string $html, array $attachments = []): array
     {
         $apiKey = trim((string) ($cuenta['api_key'] ?? ''));
         if ($apiKey === '') {
             return ['ok' => false, 'message' => 'Falta la API Key de Resend.'];
         }
 
-        $fromName = trim((string) ($cuenta['remitente_nombre'] ?: 'BRISA & DESTINO'));
+        $fromName = trim((string) ($cuenta['remitente_nombre'] ?: 'Brisa & Destino'));
         $fromEmail = trim((string) $cuenta['remitente_correo']);
 
         $payload = [
@@ -110,6 +121,16 @@ class NotificacionService
             'subject' => $subject,
             'html' => $html,
         ];
+
+        if (!empty($attachments)) {
+            $payload['attachments'] = [];
+            foreach ($attachments as $att) {
+                $payload['attachments'][] = [
+                    'filename' => $att['name'] ?? 'adjunto.pdf',
+                    'content' => base64_encode((string) ($att['content'] ?? '')),
+                ];
+            }
+        }
 
         $ch = curl_init('https://api.resend.com/emails');
         curl_setopt_array($ch, [
@@ -142,7 +163,7 @@ class NotificacionService
         return ['ok' => false, 'message' => 'Resend rechazó el envío (' . $httpCode . '): ' . $detail];
     }
 
-    private function enviarPorSmtp(array $cuenta, string $to, string $subject, string $html): array
+    private function enviarPorSmtp(array $cuenta, string $to, string $subject, string $html, array $attachments = []): array
     {
         try {
             $email = \Config\Services::email();
@@ -160,10 +181,14 @@ class NotificacionService
                 'CRLF' => "\r\n",
             ]);
 
-            $email->setFrom($cuenta['remitente_correo'], $cuenta['remitente_nombre'] ?: 'BRISA & DESTINO');
+            $email->setFrom($cuenta['remitente_correo'], $cuenta['remitente_nombre'] ?: 'Brisa & Destino');
             $email->setTo($to);
             $email->setSubject($subject);
             $email->setMessage($html);
+
+            foreach ($attachments as $att) {
+                $email->attach((string) ($att['content'] ?? ''), 'attachment', $att['name'] ?? 'adjunto.pdf', $att['mime'] ?? 'application/pdf');
+            }
 
             if ($email->send(false)) {
                 return ['ok' => true, 'message' => 'Correo enviado correctamente vía SMTP.'];
