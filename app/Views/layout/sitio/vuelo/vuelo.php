@@ -160,8 +160,19 @@
             ?>
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card h-100 border-0 shadow-sm" style="border-radius:14px;overflow:hidden;">
-                        <div class="position-relative">
-                            <img src="<?= esc($imgSrc); ?>" class="card-img-top" alt="<?= esc($origen . ' - ' . $destino); ?>" style="height:200px;object-fit:cover;">
+                        <div class="position-relative" style="cursor:zoom-in;"
+                            onclick='verImagenPromoVuelo(<?= json_encode([
+                                "img" => $imgSrc,
+                                "titulo" => ($origen !== "" || $destino !== "") ? (($origen ?: "Colombia") . " → " . ($destino ?: "Destino")) : $aerolinea,
+                                "aerolinea" => $aerolinea,
+                                "etiqueta" => $etiqueta,
+                                "precio" => $precio,
+                                "descripcion" => $desc,
+                                "origen" => $origen,
+                                "destino" => $destino,
+                            ], JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
+                            title="Haz clic para ver la imagen completa">
+                            <img src="<?= esc($imgSrc); ?>" class="card-img-top" alt="<?= esc($origen . ' - ' . $destino); ?>" style="height:220px;object-fit:cover;">
                             <?php if ($etiqueta !== ''): ?>
                                 <span class="badge position-absolute" style="top:12px;left:12px;background:#0E7490;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;">
                                     <?= esc($etiqueta); ?>
@@ -172,6 +183,9 @@
                                     <i class="fas fa-plane mr-1"></i><?= esc($aerolinea); ?>
                                 </span>
                             <?php endif; ?>
+                            <span class="badge position-absolute" style="bottom:10px;right:10px;background:rgba(15,23,42,0.78);color:#fff;padding:5px 10px;border-radius:20px;font-size:11px;">
+                                <i class="fas fa-search-plus mr-1"></i>Ver completa
+                            </span>
                         </div>
                         <div class="card-body d-flex flex-column p-4">
                             <?php if ($origen !== '' || $destino !== ''): ?>
@@ -241,7 +255,59 @@ function cotizarRutaDestacada(origen, destino) {
     const fIda = document.getElementById('fecha_ida');
     if (fIda) setTimeout(() => fIda.focus(), 450);
 }
+function verImagenPromoVuelo(data) {
+    document.getElementById('vp_modal_titulo').textContent = data.titulo || 'Promoción de Vuelo';
+    document.getElementById('vp_modal_sub').textContent = [data.aerolinea, data.etiqueta].filter(Boolean).join(' • ');
+    document.getElementById('vp_modal_img').src = data.img || '';
+    const descEl = document.getElementById('vp_modal_desc');
+    if (data.descripcion) {
+        descEl.textContent = data.descripcion;
+        descEl.style.display = 'block';
+    } else {
+        descEl.style.display = 'none';
+    }
+    const precioEl = document.getElementById('vp_modal_precio');
+    precioEl.textContent = data.precio > 0 ? ('Desde $' + Math.round(data.precio).toLocaleString('es-CO') + ' COP') : 'Tarifa preferencial';
+    const btnCot = document.getElementById('vp_modal_btn_cotizar');
+    btnCot.onclick = function() {
+        $('#modalVerPromoVuelo').modal('hide');
+        cotizarRutaDestacada(data.origen || '', data.destino || '');
+    };
+    $('#modalVerPromoVuelo').modal('show');
+}
 </script>
+
+<!-- Modal Ver Imagen Completa de Promoción de Vuelo -->
+<div class="modal fade" id="modalVerPromoVuelo" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+            <div class="modal-header" style="background:linear-gradient(135deg,#0B4F6C 0%,#0E7490 100%);">
+                <div>
+                    <h5 class="modal-title text-white font-weight-bold mb-0" id="vp_modal_titulo">Promoción de Vuelo</h5>
+                    <small class="text-white-50" id="vp_modal_sub"></small>
+                </div>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar" style="opacity:0.9;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3 text-center" style="background:#0f172a;">
+                <img id="vp_modal_img" src="" alt="Promoción completa" style="max-width:100%;max-height:74vh;width:auto;height:auto;object-fit:contain;border-radius:8px;">
+            </div>
+            <div class="modal-footer bg-white d-flex flex-wrap justify-content-between align-items-center">
+                <div>
+                    <div class="font-weight-bold" style="color:#0E7490;font-size:1.05rem;" id="vp_modal_precio"></div>
+                    <div class="small text-muted" id="vp_modal_desc" style="display:none;"></div>
+                </div>
+                <div class="d-flex" style="gap:8px;">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary btn-sm px-3 font-weight-bold" id="vp_modal_btn_cotizar">
+                        <i class="fas fa-paper-plane mr-1"></i> Cotizar este vuelo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <?php endif; ?>
 
 
